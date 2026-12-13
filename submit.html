@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090D">
+  <title>Artist Submissions | CHAOS FREQUENCY</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 25px 15px;
+      background: #09090D;
+      color: #F4F4F5;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 25px auto;
+      padding: 30px;
+      background: linear-gradient(145deg, #171720, #0D0D13);
+      border: 1px solid #292934;
+      border-radius: 18px;
+      box-shadow: 0 0 40px rgba(57,211,83,.08);
+    }
+
+    .signal {
+      color: #39D353;
+      text-align: center;
+      letter-spacing: 4px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: clamp(25px, 6vw, 36px);
+      margin: 18px 0 8px;
+    }
+
+    h1 span { color: #39D353; }
+
+    .intro {
+      color: #A5A5B0;
+      text-align: center;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    h2 {
+      color: #39D353;
+      font-size: 17px;
+      margin-top: 30px;
+      border-bottom: 1px solid #292934;
+      padding-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      margin: 17px 0 7px;
+      color: #D5D5DC;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #393944;
+      border-radius: 8px;
+      background: #09090D;
+      color: #F4F4F5;
+      font-size: 14px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #39D353;
+      border-color: #39D353;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .help {
+      color: #92929E;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 7px;
+    }
+
+    .consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin: 18px 0;
+      color: #D5D5DC;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .consent input {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #39D353;
+      flex-shrink: 0;
+    }
+
+    .notice {
+      margin-top: 24px;
+      padding: 15px;
+      border-left: 3px solid #8529CF;
+      background: #17131F;
+      color: #C5C1CE;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 16px;
+      border: none;
+      border-radius: 40px;
+      background: #39D353;
+      color: #09090D;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    .message {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .success { color: #39D353; }
+    .error { color: #FF7777; }
+
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      color: #777783;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    footer a { color: #39D353; }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <div class="signal">● WORLDWIDE ARTIST SUBMISSIONS</div>
+
+    <h1>CHAOS <span>FREQUENCY</span></h1>
+
+    <p class="intro">
+      Independent music deserves to be heard.
+      Submit your music for consideration on
+      CHAOS FREQUENCY — The Sound of Controlled Chaos.
+    </p>
+
+    <form id="submissionForm">
+
+      <h2>Artist Information</h2>
+
+      <label for="artistName">Artist / Band Name *</label>
+      <input id="artistName" name="artistName"
+        maxlength="200" required>
+
+      <label for="email">Contact Email *</label>
+      <input id="email" name="email"
+        type="email" maxlength="254" required>
+
+      <label for="country">Country *</label>
+      <input id="country" name="country"
+        maxlength="100" required>
+
+      <label for="website">Website (Optional)</label>
+      <input id="website" name="website"
+        type="url" maxlength="2048"
+        placeholder="https://example.com">
+
+      <h2>Track Information</h2>
+
+      <label for="songTitle">Song Title *</label>
+      <input id="songTitle" name="songTitle"
+        maxlength="200" required>
+
+      <label for="genre">Genre *</label>
+      <input id="genre" name="genre"
+        maxlength="100"
+        placeholder="Rock, Hip-Hop, Metal, Country..."
+        required>
+
+      <label for="songUrl">Direct MP3 Link *</label>
+      <input id="songUrl" name="songUrl"
+        type="url" maxlength="2048"
+        placeholder="https://example.com/song.mp3"
+        required>
+
+      <p class="help">
+        Provide a direct HTTPS link to an MP3 audio file.
+        Spotify, YouTube and SoundCloud profile links
+        are not accepted as direct audio files.
+      </p>
+
+      <label for="explicit">Does this track contain explicit content? *</label>
+      <select id="explicit" name="explicit" required>
+        <option value="false">No</option>
+        <option value="true">Yes</option>
+      </select>
+
+      <h2>Rights and Permissions</h2>
+
+      <label for="ownsRecording">
+        Do you own or control the sound recording rights? *
+      </label>
+      <select id="ownsRecording" name="ownsRecording" required>
+        <option value="true">Yes</option>
+        <option value="false">No</option>
+      </select>
+
+      <label for="ownsComposition">
+        Do you own or control the composition rights? *
+      </label>
+      <select id="ownsComposition" name="ownsComposition" required>
+        <option value="true">Yes</option>
+        <option value="false">No</option>
+      </select>
+
+      <label for="thirdPartyMaterials">
+        Does this track contain third-party material? *
+      </label>
+      <select id="thirdPartyMaterials"
+        name="thirdPartyMaterials" required>
+        <option value="false">No</option>
+        <option value="true">Yes</option>
+      </select>
+
+      <div class="notice">
+        Submitting music does not automatically grant
+        broadcast permission. CHAOS FREQUENCY will review
+        submissions and require appropriate rights
+        verification and authorization before broadcasting.
+      </div>
+
+      <label class="consent">
+        <input type="checkbox"
+          id="broadcastAcknowledgement"
+          required>
+        <span>
+          I confirm that I am authorized to submit this
+          track for consideration. I understand that
+          submission alone does not authorize broadcasting,
+          distribution or other use of my music.
+        </span>
+      </label>
+
+      <button id="submitButton" type="submit">
+        SUBMIT MUSIC FOR REVIEW
+      </button>
+
+      <div id="message" class="message"
+        role="status" aria-live="polite"></div>
+
+    </form>
+
+    <footer>
+      <strong>CHAOS FREQUENCY</strong><br>
+      The Sound of Controlled Chaos<br>
+      Founded by OfficiallyTheJoker<br><br>
+      <a href="index.html">Return to Listen Live</a>
+    </footer>
+
+  </main>
+
+  <script>
+    const API_URL =
+      "https://chaos-frequency-production.up.railway.app/api/submissions";
+
+    const form = document.getElementById("submissionForm");
+    const button = document.getElementById("submitButton");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      message.textContent = "";
+      message.className = "message";
+
+      const data = new FormData(form);
+
+      const payload = {
+        artistName: data.get("artistName").trim(),
+        email: data.get("email").trim(),
+        country: data.get("country").trim(),
+        website: data.get("website").trim(),
+        genre: data.get("genre").trim(),
+        songTitle: data.get("songTitle").trim(),
+        songUrl: data.get("songUrl").trim(),
+        explicit: data.get("explicit") === "true",
+        ownsRecording: data.get("ownsRecording") === "true",
+        ownsComposition: data.get("ownsComposition") === "true",
+        thirdPartyMaterials:
+          data.get("thirdPartyMaterials") === "true",
+        broadcastAcknowledgement:
+          document.getElementById("broadcastAcknowledgement").checked
+      };
+
+      button.disabled = true;
+      button.textContent = "SUBMITTING...";
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.error || "Submission could not be completed."
+          );
+        }
+
+        form.reset();
+
+        message.className = "message success";
+        message.textContent =
+          "Submission received! Your reference number is " +
+          result.submissionId +
+          ". Your music is pending review. Thank you for submitting to CHAOS FREQUENCY.";
+
+      } catch (error) {
+        message.className = "message error";
+        message.textContent =
+          error.message ||
+          "Unable to reach the submission service. Please try again.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "SUBMIT MUSIC FOR REVIEW";
+      }
+    });
+  </script>
+</body>
+</html>

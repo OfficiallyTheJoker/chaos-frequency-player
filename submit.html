@@ -82,9 +82,18 @@
       border-color: #39D353;
     }
 
-    textarea {
-      min-height: 90px;
-      resize: vertical;
+    input[type="file"] {
+      padding: 12px;
+    }
+
+    input[type="file"]::file-selector-button {
+      padding: 9px 12px;
+      margin-right: 10px;
+      border: 0;
+      border-radius: 6px;
+      background: #39D353;
+      color: #09090D;
+      font-weight: bold;
     }
 
     .help {
@@ -92,6 +101,38 @@
       font-size: 12px;
       line-height: 1.5;
       margin-top: 7px;
+    }
+
+    .method {
+      margin-top: 18px;
+      padding: 15px;
+      border: 1px solid #393944;
+      border-radius: 10px;
+      background: #101018;
+    }
+
+    .method-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+      padding: 12px;
+      border: 1px solid #393944;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .method-option input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: #39D353;
+      flex-shrink: 0;
+    }
+
+    .method-option span {
+      color: #F4F4F5;
+      font-size: 14px;
     }
 
     .consent {
@@ -209,17 +250,50 @@
         placeholder="Rock, Hip-Hop, Metal, Country..."
         required>
 
-      <label for="songUrl">Direct MP3 Link *</label>
-      <input id="songUrl" name="songUrl"
-        type="url" maxlength="2048"
-        placeholder="https://example.com/song.mp3"
-        required>
+      <div class="method">
+        <label>How would you like to submit your music? *</label>
 
-      <p class="help">
-        Provide a direct HTTPS link to an MP3 audio file.
-        Spotify, YouTube and SoundCloud profile links
-        are not accepted as direct audio files.
-      </p>
+        <label class="method-option">
+          <input type="radio" name="audioSource"
+            value="upload" checked>
+          <span>Upload an MP3 file</span>
+        </label>
+
+        <label class="method-option">
+          <input type="radio" name="audioSource"
+            value="link">
+          <span>Submit a direct MP3 link</span>
+        </label>
+      </div>
+
+      <div id="uploadSection">
+        <label for="audioFile">Choose MP3 File *</label>
+        <input
+          type="file"
+          id="audioFile"
+          name="audioFile"
+          accept=".mp3,audio/mpeg"
+          required
+        >
+
+        <p class="help">
+          Maximum file size: 20 MB.
+          Upload an actual MP3 audio file from your device.
+        </p>
+      </div>
+
+      <div id="linkSection" hidden>
+        <label for="songUrl">Direct MP3 Link *</label>
+        <input id="songUrl" name="songUrl"
+          type="url" maxlength="2048"
+          placeholder="https://example.com/song.mp3"
+          disabled>
+
+        <p class="help">
+          Provide a direct HTTPS link to an MP3 audio file.
+          Spotify, YouTube and SoundCloud links are not accepted.
+        </p>
+      </div>
 
       <label for="explicit">Does this track contain explicit content? *</label>
       <select id="explicit" name="explicit" required>
@@ -286,7 +360,9 @@
       <strong>CHAOS FREQUENCY</strong><br>
       The Sound of Controlled Chaos<br>
       Founded by OfficiallyTheJoker<br><br>
-      <a href="https://sites.google.com/view/chaosfrequency/listen-live">Return to Listen Live</a>
+      <a href="https://sites.google.com/view/chaosfrequency/listen-live?authuser=0">
+        Return to Listen Live
+      </a>
     </footer>
 
   </main>
@@ -299,6 +375,36 @@
     const button = document.getElementById("submitButton");
     const message = document.getElementById("message");
 
+    const uploadSection = document.getElementById("uploadSection");
+    const linkSection = document.getElementById("linkSection");
+    const audioFile = document.getElementById("audioFile");
+    const songUrl = document.getElementById("songUrl");
+
+    function updateAudioMethod() {
+      const selected = document.querySelector(
+        'input[name="audioSource"]:checked'
+      ).value;
+
+      const uploading = selected === "upload";
+
+      uploadSection.hidden = !uploading;
+      linkSection.hidden = uploading;
+
+      audioFile.disabled = !uploading;
+      audioFile.required = uploading;
+
+      songUrl.disabled = uploading;
+      songUrl.required = !uploading;
+    }
+
+    document.querySelectorAll(
+      'input[name="audioSource"]'
+    ).forEach((radio) => {
+      radio.addEventListener("change", updateAudioMethod);
+    });
+
+    updateAudioMethod();
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
 
@@ -307,22 +413,47 @@
 
       const data = new FormData(form);
 
-      const payload = {
-        artistName: data.get("artistName").trim(),
-        email: data.get("email").trim(),
-        country: data.get("country").trim(),
-        website: data.get("website").trim(),
-        genre: data.get("genre").trim(),
-        songTitle: data.get("songTitle").trim(),
-        songUrl: data.get("songUrl").trim(),
-        explicit: data.get("explicit") === "true",
-        ownsRecording: data.get("ownsRecording") === "true",
-        ownsComposition: data.get("ownsComposition") === "true",
-        thirdPartyMaterials:
-          data.get("thirdPartyMaterials") === "true",
-        broadcastAcknowledgement:
-          document.getElementById("broadcastAcknowledgement").checked
-      };
+      const selectedMethod = data.get("audioSource");
+
+      if (selectedMethod === "upload") {
+        const file = audioFile.files[0];
+
+        if (!file) {
+          message.className = "message error";
+          message.textContent = "Please choose an MP3 file.";
+          return;
+        }
+
+        if (file.size > 20 * 1024 * 1024) {
+          message.className = "message error";
+          message.textContent = "MP3 files cannot exceed 20 MB.";
+          return;
+        }
+
+        if (!file.name.toLowerCase().endsWith(".mp3")) {
+          message.className = "message error";
+          message.textContent = "Please select an MP3 file.";
+          return;
+        }
+      }
+
+      if (
+        selectedMethod === "link" &&
+        !songUrl.value.trim()
+      ) {
+        message.className = "message error";
+        message.textContent = "Please enter a direct MP3 link.";
+        return;
+      }
+
+      data.delete("audioSource");
+
+      data.set(
+        "broadcastAcknowledgement",
+        document.getElementById(
+          "broadcastAcknowledgement"
+        ).checked ? "true" : "false"
+      );
 
       button.disabled = true;
       button.textContent = "SUBMITTING...";
@@ -330,13 +461,16 @@
       try {
         const response = await fetch(API_URL, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
+          body: data
         });
 
-        const result = await response.json();
+        let result;
+
+        try {
+          result = await response.json();
+        } catch {
+          throw new Error("The submission service returned an invalid response.");
+        }
 
         if (!response.ok) {
           throw new Error(
@@ -345,6 +479,7 @@
         }
 
         form.reset();
+        updateAudioMethod();
 
         message.className = "message success";
         message.textContent =

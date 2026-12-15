@@ -1,0 +1,702 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CHAOS FREQUENCY | Admin Control</title>
+
+  <style>
+    :root {
+      --black: #09090D;
+      --panel: #15151D;
+      --green: #39D353;
+      --purple: #8529CF;
+      --silver: #C6C6CE;
+      --red: #F04444;
+      --border: #30303B;
+      --yellow: #FFC857;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--black);
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      padding: 24px;
+      background: linear-gradient(120deg, #15151D, #241333);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--green);
+      letter-spacing: 2px;
+    }
+
+    .subtitle {
+      color: var(--silver);
+      margin-top: 8px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      color: var(--green);
+      font-size: 19px;
+      margin-top: 0;
+    }
+
+    h3 {
+      color: var(--green);
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      color: var(--silver);
+      margin: 12px 0 6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      background: #09090D;
+      color: white;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    button {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 8px 5px 0 0;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .primary { background: var(--green); color: #09090D; }
+    .secondary { background: var(--purple); color: white; }
+    .danger { background: var(--red); color: white; }
+    .neutral { background: #353541; color: white; }
+
+    .status {
+      color: var(--silver);
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .submission, .track {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--purple);
+      border-radius: 9px;
+      padding: 16px;
+      margin: 14px 0;
+      background: #101017;
+    }
+
+    .track.active {
+      border-left-color: var(--green);
+    }
+
+    .metadata {
+      color: var(--silver);
+      font-size: 13px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .warning { color: var(--yellow); }
+    .success { color: var(--green); }
+    .error { color: var(--red); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toolbar button { margin: 0; }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .section-note {
+      color: var(--silver);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    @media (min-width: 800px) {
+      body {
+        max-width: 1100px;
+        margin: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>CHAOS FREQUENCY</h1>
+  <div class="subtitle">
+    ADMINISTRATOR CONTROL CENTER
+    <br>
+    The Sound of Controlled Chaos
+  </div>
+</header>
+
+<section class="panel">
+  <h2>API Connection</h2>
+
+  <label for="apiUrl">Backend API URL</label>
+  <input
+    id="apiUrl"
+    type="url"
+    placeholder="https://your-api-host.example"
+    autocomplete="url"
+  >
+
+  <label for="adminKey">Administrator API Key</label>
+  <input
+    id="adminKey"
+    type="password"
+    placeholder="Enter administrator key"
+    autocomplete="off"
+  >
+
+  <div class="toolbar">
+    <button class="primary" id="connectButton">Connect</button>
+    <button class="neutral" id="disconnectButton">Disconnect</button>
+  </div>
+
+  <div id="connectionStatus" class="status">
+    Not connected.
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Submission Management</h2>
+
+  <div class="toolbar">
+    <button class="primary" id="refreshSubmissions">
+      Refresh Submissions
+    </button>
+  </div>
+
+  <div id="submissionCount" class="status">
+    No submissions loaded.
+  </div>
+
+  <div id="submissions">
+    <p class="status">Connect to the backend to load submissions.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Approved Track Library</h2>
+
+  <p class="section-note">
+    Search approved tracks, review their clearance status, and control
+    whether they are marked active in the CHAOS FREQUENCY database.
+  </p>
+
+  <div class="filter-grid">
+    <div>
+      <label for="trackSearch">Search artist, title, or genre</label>
+      <input id="trackSearch" type="search" placeholder="Search tracks...">
+    </div>
+
+    <div>
+      <label for="trackGenre">Genre filter</label>
+      <input id="trackGenre" type="text" placeholder="Example: Rock">
+    </div>
+
+    <div>
+      <label for="trackStatus">Track status</label>
+      <select id="trackStatus">
+        <option value="">All tracks</option>
+        <option value="true">Active</option>
+        <option value="false">Inactive</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="primary" id="refreshTracks">
+      Search / Refresh Tracks
+    </button>
+  </div>
+
+  <div id="trackCount" class="status">No tracks loaded.</div>
+
+  <div id="tracks">
+    <p class="status">Connect to the backend to load tracks.</p>
+  </div>
+</section>
+
+<script>
+  let apiBase = "";
+  let adminKey = "";
+  let connected = false;
+
+  const connectionStatus = document.getElementById("connectionStatus");
+  const submissionsContainer = document.getElementById("submissions");
+  const tracksContainer = document.getElementById("tracks");
+
+  function setStatus(message, type = "") {
+    connectionStatus.textContent = message;
+    connectionStatus.className = "status " + type;
+  }
+
+  function getApiUrl() {
+    return apiBase.replace(/\/+$/, "");
+  }
+
+  async function apiRequest(path, options = {}) {
+    if (!connected) {
+      throw new Error("Connect to the API first.");
+    }
+
+    const response = await fetch(getApiUrl() + path, {
+      ...options,
+      headers: {
+        "Authorization": "Bearer " + adminKey,
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...options.headers
+      }
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.error || "API request failed.");
+    }
+
+    return data;
+  }
+
+  async function connectAPI() {
+    const url = document.getElementById("apiUrl").value.trim();
+    const key = document.getElementById("adminKey").value;
+
+    if (!url || !key) {
+      setStatus("Enter the API URL and administrator key.", "error");
+      return;
+    }
+
+    try {
+      const parsed = new URL(url);
+
+      if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
+        throw new Error("Use a valid HTTPS API URL.");
+      }
+
+      apiBase = parsed.origin + parsed.pathname.replace(/\/+$/, "");
+      adminKey = key;
+      connected = true;
+
+      const result = await apiRequest("/api/health");
+
+      if (result.api !== "operational") {
+        throw new Error("API is not operational.");
+      }
+
+      setStatus("API connected. Database: " + result.database, "success");
+
+      await Promise.all([loadSubmissions(), loadTracks()]);
+    } catch (error) {
+      connected = false;
+      adminKey = "";
+      setStatus(error.message, "error");
+    }
+  }
+
+  function disconnectAPI() {
+    connected = false;
+    adminKey = "";
+    apiBase = "";
+
+    document.getElementById("adminKey").value = "";
+
+    setStatus("Disconnected.");
+    submissionsContainer.textContent = "Connect to load submissions.";
+    tracksContainer.textContent = "Connect to load tracks.";
+    document.getElementById("submissionCount").textContent = "No submissions loaded.";
+    document.getElementById("trackCount").textContent = "No tracks loaded.";
+  }
+
+  function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function addField(container, label, value) {
+    const line = createElement("div", "metadata");
+    line.textContent = label + ": " +
+      (value === null || value === undefined || value === ""
+        ? "Not provided"
+        : String(value));
+    container.appendChild(line);
+  }
+
+  async function downloadSubmissionAudio(id, title) {
+    if (!connected) {
+      alert("Connect to the API first.");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        getApiUrl() + "/api/admin/submissions/" + encodeURIComponent(id) + "/audio",
+        {
+          method: "GET",
+          headers: {
+            "Authorization": "Bearer " + adminKey
+          }
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || "MP3 download failed.");
+      }
+
+      const blob = await response.blob();
+
+      if (!blob.size) {
+        throw new Error("The downloaded audio file is empty.");
+      }
+
+      const disposition = response.headers.get("Content-Disposition") || "";
+      const match = disposition.match(/filename="([^"]+)"/i);
+      const filename = match
+        ? match[1]
+        : (String(title || "submission").replace(/[^a-z0-9_-]/gi, "_") + ".mp3");
+
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = objectUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+
+      alert("MP3 download started: " + filename);
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  async function loadSubmissions() {
+    try {
+      submissionsContainer.textContent = "Loading submissions...";
+      const data = await apiRequest("/api/admin/submissions");
+
+      const submissions = Array.isArray(data.submissions) ? data.submissions : [];
+
+      document.getElementById("submissionCount").textContent =
+        submissions.length + " submissions returned.";
+
+      submissionsContainer.replaceChildren();
+
+      if (!submissions.length) {
+        submissionsContainer.textContent = "No submissions currently awaiting review.";
+        return;
+      }
+
+      submissions.forEach(renderSubmission);
+    } catch (error) {
+      submissionsContainer.textContent = error.message;
+      setStatus(error.message, "error");
+    }
+  }
+
+  function renderSubmission(item) {
+    const card = createElement("article", "submission");
+    card.appendChild(createElement("h3", "", item.song_title));
+
+    addField(card, "Submission ID", item.id);
+    addField(card, "Artist", item.artist_name);
+    addField(card, "Email", item.contact_email);
+    addField(card, "Country", item.country);
+    addField(card, "Genre", item.genre);
+    addField(card, "Explicit", item.explicit ? "Yes" : "No");
+    addField(card, "Submission status", item.submission_status);
+    addField(card, "Audio status", item.audio_processing_status);
+    addField(card, "Audio filename", item.audio_file_name);
+    addField(card, "Audio file size", item.audio_file_size ? item.audio_file_size + " bytes" : "Not provided");
+    addField(card, "Audio content type", item.audio_content_type);
+    addField(card, "Rights clearance", item.clearance_status);
+    addField(card, "Owns recording", item.owns_recording);
+    addField(card, "Owns composition", item.owns_composition);
+    addField(card, "Third-party material", item.third_party_materials);
+    addField(card, "Verification notes", item.verification_notes);
+    addField(card, "Verification evidence", item.verification_evidence_url);
+    addField(card, "Submitted", item.submitted_at);
+
+    if (item.audio_file_size > 0 || item.audio_file_name) {
+      card.appendChild(createElement("p", "success", "An uploaded audio file is recorded for this submission."));
+
+      const downloadButton = createElement("button", "primary", "Download Original MP3");
+      downloadButton.addEventListener("click", () =>
+        downloadSubmissionAudio(item.id, item.song_title)
+      );
+      card.appendChild(downloadButton);
+    } else {
+      card.appendChild(createElement("p", "warning", "No uploaded MP3 is recorded. This may be a direct-link submission."));
+    }
+
+    if (item.audio_processing_status !== "ready") {
+      card.appendChild(createElement("p", "warning", "Audio processing is not complete."));
+    }
+
+    if (item.clearance_status !== "approved") {
+      card.appendChild(createElement("p", "warning", "Rights clearance must be approved before submission approval."));
+    }
+
+    const notesLabel = createElement("label", "", "Verification notes");
+    const notes = createElement("textarea");
+    notes.placeholder = "Describe the documents and permissions reviewed.";
+    notes.maxLength = 2000;
+
+    const evidenceLabel = createElement("label", "", "Verification evidence HTTPS URL");
+    const evidence = createElement("input");
+    evidence.type = "url";
+    evidence.placeholder = "https://...";
+    evidence.maxLength = 2000;
+
+    card.append(notesLabel, notes, evidenceLabel, evidence);
+
+    const clearanceButton = createElement("button", "secondary", "Approve Rights Clearance");
+    clearanceButton.addEventListener("click", () =>
+      verifyClearance(item.id, "approved", notes.value, evidence.value)
+    );
+
+    const revokeButton = createElement("button", "danger", "Revoke Clearance");
+    revokeButton.addEventListener("click", () =>
+      verifyClearance(item.id, "revoked", notes.value, evidence.value)
+    );
+
+    card.append(clearanceButton, revokeButton);
+
+    const reasonLabel = createElement("label", "", "Rejection reason");
+    const reason = createElement("textarea");
+    reason.placeholder = "Explain why this submission is rejected.";
+    reason.maxLength = 2000;
+
+    const approveButton = createElement("button", "primary", "Approve Submission");
+    approveButton.addEventListener("click", () => approveSubmission(item.id));
+
+    const rejectButton = createElement("button", "danger", "Reject Submission");
+    rejectButton.addEventListener("click", () => rejectSubmission(item.id, reason.value));
+
+    card.append(reasonLabel, reason, approveButton, rejectButton);
+    submissionsContainer.appendChild(card);
+  }
+
+  async function verifyClearance(id, status, notes, evidence) {
+    try {
+      if (!notes.trim()) throw new Error("Enter verification notes first.");
+      if (!confirm("Confirm rights clearance action: " + status + "?")) return;
+
+      await apiRequest(
+        "/api/admin/submissions/" + encodeURIComponent(id) + "/clearance",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            status,
+            verificationNotes: notes,
+            verificationEvidenceUrl: evidence || null
+          })
+        }
+      );
+
+      alert("Rights clearance updated.");
+      await loadSubmissions();
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  async function approveSubmission(id) {
+    if (!confirm("Approve this submission and create an inactive track?")) return;
+
+    try {
+      const result = await apiRequest(
+        "/api/admin/submissions/" + encodeURIComponent(id) + "/approve",
+        { method: "POST", body: "{}" }
+      );
+
+      alert(result.message || "Submission approved.");
+      await Promise.all([loadSubmissions(), loadTracks()]);
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  async function rejectSubmission(id, reason) {
+    if (!reason.trim()) {
+      alert("Enter a rejection reason.");
+      return;
+    }
+
+    if (!confirm("Reject this submission?")) return;
+
+    try {
+      const result = await apiRequest(
+        "/api/admin/submissions/" + encodeURIComponent(id) + "/reject",
+        {
+          method: "POST",
+          body: JSON.stringify({ reason })
+        }
+      );
+
+      alert(result.message || "Submission rejected.");
+      await loadSubmissions();
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  async function loadTracks() {
+    try {
+      tracksContainer.textContent = "Loading track library...";
+
+      const params = new URLSearchParams();
+      const search = document.getElementById("trackSearch").value.trim();
+      const genre = document.getElementById("trackGenre").value.trim();
+      const active = document.getElementById("trackStatus").value;
+
+      if (search) params.set("q", search);
+      if (genre) params.set("genre", genre);
+      if (active !== "") params.set("active", active);
+
+      const query = params.toString();
+      const path = "/api/admin/tracks" + (query ? "?" + query : "");
+      const data = await apiRequest(path);
+      const tracks = Array.isArray(data.tracks) ? data.tracks : [];
+
+      document.getElementById("trackCount").textContent =
+        tracks.length + " tracks returned.";
+
+      tracksContainer.replaceChildren();
+
+      if (!tracks.length) {
+        tracksContainer.textContent = "No tracks match your search.";
+        return;
+      }
+
+      tracks.forEach(renderTrack);
+    } catch (error) {
+      tracksContainer.textContent = error.message;
+      setStatus(error.message, "error");
+    }
+  }
+
+  function renderTrack(item) {
+    const card = createElement("article", item.active ? "track active" : "track");
+    card.appendChild(createElement("h3", "", item.song_title));
+
+    addField(card, "Track ID", item.id);
+    addField(card, "Artist", item.artist_name);
+    addField(card, "Genre", item.genre);
+    addField(card, "Explicit", item.explicit ? "Yes" : "No");
+    addField(card, "Active in database", item.active ? "Yes" : "No");
+    addField(card, "Audio file available", item.audio_available ? "Yes" : "No");
+    addField(card, "Submission status", item.submission_status);
+    addField(card, "Audio processing", item.audio_processing_status);
+    addField(card, "Rights clearance", item.clearance_status);
+    addField(card, "Added", item.created_at);
+
+    const eligible =
+      Boolean(item.submission_id) &&
+      item.submission_status === "approved" &&
+      item.audio_processing_status === "ready" &&
+      item.clearance_status === "approved" &&
+      item.audio_available === true;
+
+    if (!eligible) {
+      card.appendChild(createElement("p", "warning", "This track does not currently meet all activation requirements."));
+    }
+
+    const toggleButton = createElement(
+      "button",
+      item.active ? "danger" : "primary",
+      item.active ? "Deactivate Track" : "Activate Track"
+    );
+
+    toggleButton.disabled = !item.active && !eligible;
+    toggleButton.addEventListener("click", () =>
+      setTrackActivation(item.id, !item.active)
+    );
+
+    card.appendChild(toggleButton);
+    tracksContainer.appendChild(card);
+  }
+
+  async function setTrackActivation(id, active) {
+    const action = active ? "activate" : "deactivate";
+    if (!confirm("Are you sure you want to " + action + " this track?")) return;
+
+    try {
+      const result = await apiRequest(
+        "/api/admin/tracks/" + encodeURIComponent(id) + "/activation",
+        {
+          method: "PATCH",
+          body: JSON.stringify({ active })
+        }
+      );
+
+      alert(result.message || "Track status updated.");
+      await loadTracks();
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  document.getElementById("connectButton").addEventListener("click", connectAPI);
+  document.getElementById("disconnectButton").addEventListener("click", disconnectAPI);
+  document.getElementById("refreshSubmissions").addEventListener("click", loadSubmissions);
+  document.getElementById("refreshTracks").addEventListener("click", loadTracks);
+</script>
+
+</body>
+</html>

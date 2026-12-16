@@ -104,10 +104,6 @@
       overflow-wrap: anywhere;
     }
 
-    .profile strong {
-      color: #C6C6CE;
-    }
-
     .profile-image {
       display: block;
       width: 90px;
@@ -141,8 +137,54 @@
       background: rgba(240,68,68,.08);
     }
 
+    .success {
+      display: block;
+      color: #A9F4B5;
+      border: 1px solid #39D353;
+      background: rgba(57,211,83,.08);
+    }
+
+    label {
+      display: block;
+      margin: 15px 0 7px;
+      color: #C6C6CE;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    input, textarea, select {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #393944;
+      border-radius: 9px;
+      outline: none;
+      background: #09090D;
+      color: #FFFFFF;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: #39D353;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .hint {
+      margin: 6px 0 0;
+      color: #858591;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
     button {
       width: 100%;
+      margin-top: 18px;
       padding: 15px;
       border: none;
       border-radius: 30px;
@@ -156,6 +198,11 @@
     button:disabled {
       opacity: .55;
       cursor: not-allowed;
+    }
+
+    .secondary-button {
+      background: #292934;
+      border: 1px solid #454552;
     }
 
     .links {
@@ -188,7 +235,7 @@
       <div class="signal">● ARTIST CONTROL CENTER</div>
       <h1>CHAOS <span>DASHBOARD</span></h1>
       <p class="subtitle">
-        Your artist account and profile overview.
+        Manage your artist account and build your public identity.
       </p>
     </header>
 
@@ -213,13 +260,95 @@
       <div id="profiles"></div>
     </section>
 
+    <section class="card" id="editorCard">
+      <h2>Edit Artist Profile</h2>
+
+      <p class="empty">
+        Update the information listeners will eventually see
+        on your public artist profile.
+      </p>
+
+      <div id="profileSelectorArea" hidden>
+        <label for="profileSelector">Choose artist profile</label>
+        <select id="profileSelector"></select>
+      </div>
+
+      <form id="profileForm">
+        <label for="artistName">Artist / Stage Name</label>
+        <input
+          id="artistName"
+          type="text"
+          maxlength="200"
+          required
+          placeholder="Your artist name"
+        >
+
+        <label for="country">Country</label>
+        <input
+          id="country"
+          type="text"
+          maxlength="100"
+          placeholder="United States"
+        >
+
+        <label for="genre">Primary Music Genre</label>
+        <input
+          id="genre"
+          type="text"
+          maxlength="150"
+          placeholder="Dark Trap / Cinematic Rock"
+        >
+
+        <label for="bio">Artist Biography</label>
+        <textarea
+          id="bio"
+          maxlength="5000"
+          placeholder="Tell listeners about your music, your story, and your sound."
+        ></textarea>
+
+        <label for="websiteUrl">Official Website</label>
+        <input
+          id="websiteUrl"
+          type="url"
+          maxlength="2048"
+          placeholder="https://example.com"
+        >
+
+        <label for="socialLinks">Social Media Links</label>
+        <textarea
+          id="socialLinks"
+          maxlength="5000"
+          placeholder="TikTok: https://...
+Instagram: https://...
+Spotify: https://..."
+        ></textarea>
+        <p class="hint">
+          Add your social links as text, one per line.
+        </p>
+
+        <label for="profileImageUrl">Profile Picture URL</label>
+        <input
+          id="profileImageUrl"
+          type="url"
+          maxlength="2048"
+          placeholder="https://example.com/image.jpg"
+        >
+        <p class="hint">
+          Use a direct HTTPS image address.
+        </p>
+
+        <button id="saveButton" type="submit">
+          SAVE ARTIST PROFILE
+        </button>
+      </form>
+    </section>
+
     <section class="card">
       <h2>Artist Account Management</h2>
       <p class="empty">
         Your account can manage up to two artist profiles.
-        Profile editing, additional profile creation, and
-        submission management will be added after the account
-        management services are implemented.
+        Additional profile creation and submission management
+        will be introduced separately.
       </p>
     </section>
 
@@ -250,19 +379,39 @@
 
     const message = document.getElementById("message");
     const logoutButton = document.getElementById("logoutButton");
+    const saveButton = document.getElementById("saveButton");
+    const profileForm = document.getElementById("profileForm");
+    const profileSelector = document.getElementById("profileSelector");
+
+    const fields = {
+      artistName: document.getElementById("artistName"),
+      country: document.getElementById("country"),
+      genre: document.getElementById("genre"),
+      bio: document.getElementById("bio"),
+      websiteUrl: document.getElementById("websiteUrl"),
+      socialLinks: document.getElementById("socialLinks"),
+      profileImageUrl: document.getElementById("profileImageUrl")
+    };
 
     let sessionToken = null;
+    let artistProfiles = [];
+    let selectedArtistId = null;
 
-    function showError(text) {
-      message.className = "message error";
+    function showMessage(text, type) {
+      message.className = `message ${type}`;
       message.textContent = text;
+    }
+
+    function clearMessage() {
+      message.className = "message";
+      message.textContent = "";
     }
 
     function clearSession() {
       try {
         sessionStorage.removeItem(TOKEN_KEY);
       } catch (error) {
-        // Continue to sign-in even if browser storage is unavailable.
+        // Continue to sign-in.
       }
 
       window.location.replace("login.html");
@@ -308,7 +457,7 @@
               card.appendChild(image);
             }
           } catch (error) {
-            // Ignore invalid profile image addresses.
+            // Ignore invalid image addresses.
           }
         }
 
@@ -346,20 +495,51 @@
       });
     }
 
-    async function loadDashboard() {
-      try {
-        sessionToken = sessionStorage.getItem(TOKEN_KEY);
-      } catch (error) {
-        showError("Browser session storage is unavailable. Please sign in again.");
-        setTimeout(clearSession, 2000);
-        return;
-      }
+    function populateEditor(profile) {
+      fields.artistName.value = profile.artist_name || "";
+      fields.country.value = profile.country || "";
+      fields.genre.value = profile.genre || "";
+      fields.bio.value = profile.bio || "";
+      fields.websiteUrl.value = profile.website_url || "";
+      fields.socialLinks.value = profile.social_links || "";
+      fields.profileImageUrl.value = profile.profile_image_url || "";
+    }
 
-      if (!sessionToken) {
-        window.location.replace("login.html");
-        return;
-      }
+    function selectProfile(artistId) {
+      const profile = artistProfiles.find(
+        item => String(item.artist_id) === String(artistId)
+      );
 
+      if (!profile) return;
+
+      selectedArtistId = profile.artist_id;
+      populateEditor(profile);
+      clearMessage();
+    }
+
+    function renderProfileSelector(profiles) {
+      profileSelector.replaceChildren();
+
+      profiles.forEach((profile, index) => {
+        const option = document.createElement("option");
+        option.value = profile.artist_id;
+        option.textContent =
+          profile.artist_name || `Artist Profile ${index + 1}`;
+        profileSelector.appendChild(option);
+      });
+
+      const selectorArea =
+        document.getElementById("profileSelectorArea");
+
+      selectorArea.hidden = profiles.length < 2;
+
+      if (profiles.length) {
+        profileSelector.value = String(selectedArtistId);
+        selectProfile(selectedArtistId);
+      }
+    }
+
+    async function loadDashboard(preferredArtistId = null) {
       try {
         const response = await fetch(`${API_URL}/me`, {
           method: "GET",
@@ -385,16 +565,102 @@
         document.getElementById("accountStatus").textContent =
           "APPROVED ACCOUNT";
 
-        renderProfiles(data.profiles || []);
+        artistProfiles = data.profiles || [];
+
+        renderProfiles(artistProfiles);
+
+        if (artistProfiles.length) {
+          const preferred = artistProfiles.find(
+            profile =>
+              String(profile.artist_id) === String(preferredArtistId)
+          );
+
+          selectedArtistId = preferred
+            ? preferred.artist_id
+            : artistProfiles[0].artist_id;
+
+          renderProfileSelector(artistProfiles);
+        } else {
+          profileForm.hidden = true;
+          document.getElementById("profileSelectorArea").hidden = true;
+        }
 
       } catch (error) {
-        showError(
+        showMessage(
           error.message === "Failed to fetch"
             ? "Unable to reach the account service. Check your connection and reload this page."
-            : error.message
+            : error.message,
+          "error"
         );
       }
     }
+
+    profileSelector.addEventListener("change", () => {
+      selectProfile(profileSelector.value);
+    });
+
+    profileForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage();
+
+      if (!selectedArtistId) {
+        showMessage("No artist profile is selected.", "error");
+        return;
+      }
+
+      const payload = {
+        artistName: fields.artistName.value.trim(),
+        country: fields.country.value.trim(),
+        genre: fields.genre.value.trim(),
+        bio: fields.bio.value.trim(),
+        websiteUrl: fields.websiteUrl.value.trim(),
+        socialLinks: fields.socialLinks.value.trim(),
+        profileImageUrl: fields.profileImageUrl.value.trim()
+      };
+
+      saveButton.disabled = true;
+      saveButton.textContent = "SAVING PROFILE...";
+
+      try {
+        const response = await fetch(
+          `${API_URL}/profiles/${encodeURIComponent(selectedArtistId)}`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${sessionToken}`
+            },
+            body: JSON.stringify(payload)
+          }
+        );
+
+        const data = await response.json();
+
+        if (response.status === 401 || response.status === 403) {
+          clearSession();
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to save your profile.");
+        }
+
+        const savedArtistId = selectedArtistId;
+
+        await loadDashboard(savedArtistId);
+
+        showMessage(
+          "Your artist profile has been saved successfully.",
+          "success"
+        );
+
+      } catch (error) {
+        showMessage(error.message, "error");
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "SAVE ARTIST PROFILE";
+      }
+    });
 
     logoutButton.addEventListener("click", async () => {
       logoutButton.disabled = true;
@@ -410,13 +676,33 @@
           });
         }
       } catch (error) {
-        // Clear the local session even if the server cannot be reached.
+        // Clear the local session even if the server is unavailable.
       }
 
       clearSession();
     });
 
-    loadDashboard();
+    async function startDashboard() {
+      try {
+        sessionToken = sessionStorage.getItem(TOKEN_KEY);
+      } catch (error) {
+        showMessage(
+          "Browser session storage is unavailable. Please sign in again.",
+          "error"
+        );
+        clearSession();
+        return;
+      }
+
+      if (!sessionToken) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      await loadDashboard();
+    }
+
+    startDashboard();
   </script>
 </body>
 </html>

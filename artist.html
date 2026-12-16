@@ -18,9 +18,7 @@
       --border: #30303B;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -217,12 +215,17 @@
     <footer>
       <div>Worldwide Independent Music Broadcasting Network</div>
       <div>Founded by OfficiallyTheJoker</div>
-      <p><a href="https://sites.google.com/view/chaosfrequency/listen-live?authuser=0">Return to Listen Live</a></p>
+      <p>
+        <a href="https://sites.google.com/view/chaosfrequency/listen-live?authuser=0">
+          Return to Listen Live
+        </a>
+      </p>
     </footer>
   </main>
 
   <script>
-    const API_URL = "https://chaos-frequency-production.up.railway.app/api/public";
+    const API_URL =
+      "https://chaos-frequency-production.up.railway.app/api/public";
 
     const message = document.getElementById("message");
     const profile = document.getElementById("profile");
@@ -309,6 +312,44 @@
       }
     }
 
+    function loadArtistPhoto(artist) {
+      const avatar = document.getElementById("avatar");
+
+      let imageUrl = null;
+
+      if (artist.has_profile_image) {
+        imageUrl =
+          `${API_URL}/artists/${encodeURIComponent(artist.id)}/photo?v=${Date.now()}`;
+      } else if (artist.profile_image_url) {
+        try {
+          const url = new URL(artist.profile_image_url);
+
+          if (url.protocol === "https:") {
+            imageUrl = url.href;
+          }
+        } catch {
+          // Ignore invalid image URLs.
+        }
+      }
+
+      if (!imageUrl) {
+        avatar.hidden = true;
+        avatar.removeAttribute("src");
+        return;
+      }
+
+      avatar.onload = () => {
+        avatar.hidden = false;
+      };
+
+      avatar.onerror = () => {
+        avatar.hidden = true;
+        avatar.removeAttribute("src");
+      };
+
+      avatar.src = imageUrl;
+    }
+
     async function loadProfile() {
       const params = new URLSearchParams(window.location.search);
       const artistId = params.get("id");
@@ -348,20 +389,7 @@
         bio.hidden = false;
       }
 
-      const avatar = document.getElementById("avatar");
-
-      if (artist.profile_image_url) {
-        try {
-          const imageUrl = new URL(artist.profile_image_url);
-
-          if (imageUrl.protocol === "https:") {
-            avatar.src = imageUrl.href;
-            avatar.hidden = false;
-          }
-        } catch {
-          // Ignore invalid image URLs.
-        }
-      }
+      loadArtistPhoto(artist);
 
       displaySocialLinks(artist.social_links);
 

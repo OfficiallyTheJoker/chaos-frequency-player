@@ -60,13 +60,14 @@
     }
 
     .avatar {
+      display: block;
       width: 150px;
       height: 150px;
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid var(--purple);
       background: #22222B;
-      margin-bottom: 18px;
+      margin: 0 auto 18px;
     }
 
     h1 {
@@ -270,11 +271,7 @@
 
       for (const [label, url] of entries) {
         if (typeof url === "string") {
-          addLink(
-            container,
-            label.replace(/[_-]/g, " "),
-            url
-          );
+          addLink(container, label.replace(/[_-]/g, " "), url);
         }
       }
     }
@@ -302,7 +299,6 @@
 
         const info = document.createElement("div");
         info.className = "track-info";
-
         info.textContent =
           (track.genre || "Independent music") +
           (track.explicit ? " • Explicit" : "");
@@ -347,6 +343,7 @@
         avatar.removeAttribute("src");
       };
 
+      avatar.hidden = false;
       avatar.src = imageUrl;
     }
 
@@ -389,8 +386,6 @@
         bio.hidden = false;
       }
 
-      loadArtistPhoto(artist);
-
       displaySocialLinks(artist.social_links);
 
       addLink(
@@ -401,9 +396,13 @@
 
       displayTracks(artist.tracks || []);
 
+      // Reveal the profile before requesting its image.
       message.hidden = true;
       profile.hidden = false;
       tracksSection.hidden = false;
+
+      // Now load the profile image.
+      loadArtistPhoto(artist);
     }
 
     loadProfile().catch((error) => {

@@ -1,0 +1,387 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090D">
+  <title>Artist Profile | CHAOS FREQUENCY</title>
+
+  <style>
+    :root {
+      --bg: #09090D;
+      --panel: #15151D;
+      --green: #39D353;
+      --purple: #8529CF;
+      --silver: #C6C6CE;
+      --muted: #888894;
+      --border: #30303B;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 40px;
+      background: var(--bg);
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      color: var(--green);
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .slogan {
+      color: var(--silver);
+      font-size: 12px;
+      margin-top: 7px;
+    }
+
+    .profile {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 20px;
+      text-align: center;
+    }
+
+    .avatar {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--purple);
+      background: #22222B;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 29px;
+      margin: 5px 0 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .genre {
+      display: inline-block;
+      color: var(--green);
+      border: 1px solid var(--green);
+      border-radius: 30px;
+      padding: 7px 14px;
+      font-size: 13px;
+      margin: 8px 0;
+    }
+
+    .country {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .bio {
+      color: var(--silver);
+      line-height: 1.7;
+      white-space: pre-wrap;
+      margin: 22px auto;
+      max-width: 600px;
+    }
+
+    .links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    a {
+      color: var(--green);
+      text-decoration: none;
+    }
+
+    .links a {
+      border: 1px solid var(--purple);
+      border-radius: 8px;
+      padding: 10px 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .links a:hover {
+      background: var(--purple);
+      color: white;
+    }
+
+    .tracks {
+      margin-top: 24px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    h2 {
+      font-size: 19px;
+      color: var(--green);
+      margin: 0 0 18px;
+    }
+
+    .track {
+      padding: 15px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .track:last-child {
+      border-bottom: none;
+    }
+
+    .track-title {
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .track-info {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .empty {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .message {
+      text-align: center;
+      color: var(--silver);
+      padding: 30px 10px;
+    }
+
+    .error {
+      color: #F04444;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+      margin-top: 30px;
+    }
+
+    footer a {
+      color: var(--green);
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <header>
+      <div class="brand">CHAOS FREQUENCY</div>
+      <div class="slogan">THE SOUND OF CONTROLLED CHAOS</div>
+    </header>
+
+    <div id="message" class="message">Loading artist profile...</div>
+
+    <section id="profile" class="profile" hidden>
+      <img id="avatar" class="avatar" alt="Artist profile image" hidden>
+
+      <h1 id="artistName"></h1>
+      <div id="genre" class="genre"></div>
+      <div id="country" class="country"></div>
+
+      <p id="bio" class="bio" hidden></p>
+
+      <div id="links" class="links"></div>
+    </section>
+
+    <section id="tracksSection" class="tracks" hidden>
+      <h2>Published Music</h2>
+      <div id="tracks"></div>
+    </section>
+
+    <footer>
+      <div>Worldwide Independent Music Broadcasting Network</div>
+      <div>Founded by OfficiallyTheJoker</div>
+      <p><a href="https://sites.google.com/view/chaosfrequency/listen-live?authuser=0">Return to Listen Live</a></p>
+    </footer>
+  </main>
+
+  <script>
+    const API_URL = "https://chaos-frequency-production.up.railway.app/api/public";
+
+    const message = document.getElementById("message");
+    const profile = document.getElementById("profile");
+    const tracksSection = document.getElementById("tracksSection");
+
+    function addLink(container, label, value) {
+      if (!value || typeof value !== "string") return;
+
+      try {
+        const url = new URL(value.trim());
+
+        if (url.protocol !== "https:") return;
+
+        const link = document.createElement("a");
+        link.href = url.href;
+        link.textContent = label;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        container.appendChild(link);
+      } catch {
+        // Ignore invalid links.
+      }
+    }
+
+    function displaySocialLinks(value) {
+      const container = document.getElementById("links");
+
+      if (!value) return;
+
+      let entries = [];
+
+      try {
+        const parsed = JSON.parse(value);
+
+        if (parsed && typeof parsed === "object") {
+          entries = Object.entries(parsed);
+        }
+      } catch {
+        addLink(container, "Social / Website", value);
+        return;
+      }
+
+      for (const [label, url] of entries) {
+        if (typeof url === "string") {
+          addLink(
+            container,
+            label.replace(/[_-]/g, " "),
+            url
+          );
+        }
+      }
+    }
+
+    function displayTracks(items) {
+      const container = document.getElementById("tracks");
+      container.replaceChildren();
+
+      if (!items || items.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent =
+          "No music has been published to this artist profile yet. Check back soon.";
+        container.appendChild(empty);
+        return;
+      }
+
+      for (const track of items) {
+        const item = document.createElement("div");
+        item.className = "track";
+
+        const title = document.createElement("div");
+        title.className = "track-title";
+        title.textContent = track.song_title || "Untitled";
+
+        const info = document.createElement("div");
+        info.className = "track-info";
+
+        info.textContent =
+          (track.genre || "Independent music") +
+          (track.explicit ? " • Explicit" : "");
+
+        item.append(title, info);
+        container.appendChild(item);
+      }
+    }
+
+    async function loadProfile() {
+      const params = new URLSearchParams(window.location.search);
+      const artistId = params.get("id");
+
+      if (!artistId || !/^[1-9]\d*$/.test(artistId)) {
+        throw new Error("A valid artist profile ID was not provided.");
+      }
+
+      const response = await fetch(
+        `${API_URL}/artists/${encodeURIComponent(artistId)}`
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.artist) {
+        throw new Error(data.error || "Artist profile could not be found.");
+      }
+
+      const artist = data.artist;
+
+      document.title =
+        `${artist.artist_name} | CHAOS FREQUENCY`;
+
+      document.getElementById("artistName").textContent =
+        artist.artist_name || "Independent Artist";
+
+      document.getElementById("genre").textContent =
+        artist.genre || "Independent Artist";
+
+      document.getElementById("country").textContent =
+        artist.country || "";
+
+      const bio = document.getElementById("bio");
+
+      if (artist.bio) {
+        bio.textContent = artist.bio;
+        bio.hidden = false;
+      }
+
+      const avatar = document.getElementById("avatar");
+
+      if (artist.profile_image_url) {
+        try {
+          const imageUrl = new URL(artist.profile_image_url);
+
+          if (imageUrl.protocol === "https:") {
+            avatar.src = imageUrl.href;
+            avatar.hidden = false;
+          }
+        } catch {
+          // Ignore invalid image URLs.
+        }
+      }
+
+      displaySocialLinks(artist.social_links);
+
+      addLink(
+        document.getElementById("links"),
+        "Official Website",
+        artist.website_url
+      );
+
+      displayTracks(artist.tracks || []);
+
+      message.hidden = true;
+      profile.hidden = false;
+      tracksSection.hidden = false;
+    }
+
+    loadProfile().catch((error) => {
+      message.textContent = error.message;
+      message.classList.add("error");
+    });
+  </script>
+</body>
+</html>

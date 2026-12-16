@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090D">
+  <title>Artist Registration | CHAOS FREQUENCY</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 25px 16px;
+      min-height: 100vh;
+      background: #09090D;
+      color: #F4F4F5;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 30px auto;
+      padding: 30px 24px;
+      border: 1px solid #292934;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #171720, #0D0D13);
+      box-shadow: 0 0 40px rgba(57,211,83,.08);
+    }
+
+    .signal {
+      color: #39D353;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 4px;
+      text-align: center;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 27px;
+      margin: 18px 0 8px;
+    }
+
+    h1 span { color: #39D353; }
+
+    .subtitle {
+      color: #A5A5B0;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    label {
+      display: block;
+      margin: 17px 0 7px;
+      color: #C6C6CE;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #353541;
+      border-radius: 9px;
+      background: #09090D;
+      color: white;
+      font-size: 15px;
+    }
+
+    input:focus {
+      outline: 1px solid #39D353;
+      border-color: #39D353;
+    }
+
+    .hint {
+      color: #858591;
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 25px;
+      padding: 16px;
+      border: none;
+      border-radius: 30px;
+      background: #39D353;
+      color: #09090D;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .message {
+      display: none;
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .success {
+      display: block;
+      border: 1px solid #39D353;
+      color: #A9F4B5;
+      background: rgba(57,211,83,.08);
+    }
+
+    .error {
+      display: block;
+      border: 1px solid #F04444;
+      color: #FFAAAA;
+      background: rgba(240,68,68,.08);
+    }
+
+    .back {
+      display: block;
+      margin-top: 24px;
+      color: #39D353;
+      text-align: center;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    footer {
+      margin-top: 30px;
+      color: #777783;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    footer strong { color: #8529CF; }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <div class="signal">● WORLDWIDE INDEPENDENT RADIO</div>
+
+    <h1>ARTIST <span>REGISTRATION</span></h1>
+
+    <p class="subtitle">
+      Join the CHAOS FREQUENCY artist community.
+      Create your account and submit your profile for review.
+    </p>
+
+    <form id="registrationForm">
+      <label for="artistName">Artist / Stage Name *</label>
+      <input id="artistName" name="artistName"
+        maxlength="200" required autocomplete="nickname">
+
+      <label for="email">Email Address *</label>
+      <input id="email" name="email"
+        type="email" maxlength="255"
+        required autocomplete="email">
+
+      <label for="password">Password *</label>
+      <input id="password" name="password"
+        type="password" minlength="12" maxlength="128"
+        required autocomplete="new-password">
+      <div class="hint">Use at least 12 characters.</div>
+
+      <label for="country">Country *</label>
+      <input id="country" name="country"
+        maxlength="100" required autocomplete="country-name">
+
+      <label for="genre">Primary Music Genre *</label>
+      <input id="genre" name="genre"
+        maxlength="150" required
+        placeholder="Example: Hip-Hop, Rock, Country">
+
+      <label for="websiteUrl">Official Website (Optional)</label>
+      <input id="websiteUrl" name="websiteUrl"
+        type="url" maxlength="2048"
+        placeholder="https://example.com">
+      <div class="hint">Use a secure HTTPS website address.</div>
+
+      <button id="submitButton" type="submit">
+        SUBMIT REGISTRATION
+      </button>
+    </form>
+
+    <div id="message" class="message" role="status"
+      aria-live="polite"></div>
+
+    <a class="back"
+      href="https://sites.google.com/view/chaosfrequency/listen-live?authuser=0">
+      ← RETURN TO CHAOS FREQUENCY
+    </a>
+
+    <footer>
+      <strong>CHAOS FREQUENCY</strong><br>
+      The Sound of Controlled Chaos<br>
+      Founded by OfficiallyTheJoker
+    </footer>
+  </main>
+
+  <script>
+    const API_URL =
+      "https://chaos-frequency-production.up.railway.app/api/artist-auth";
+
+    const form = document.getElementById("registrationForm");
+    const button = document.getElementById("submitButton");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      message.className = "message";
+      message.textContent = "";
+
+      if (!form.reportValidity()) return;
+
+      button.disabled = true;
+      button.textContent = "SUBMITTING...";
+
+      const payload = {
+        artistName: form.artistName.value.trim(),
+        email: form.email.value.trim(),
+        password: form.password.value,
+        country: form.country.value.trim(),
+        genre: form.genre.value.trim(),
+        websiteUrl: form.websiteUrl.value.trim()
+      };
+
+      try {
+        const response = await fetch(`${API_URL}/register`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Registration failed.");
+        }
+
+        form.reset();
+
+        message.className = "message success";
+        message.textContent =
+          "Registration received! Your artist account is awaiting administrator approval. You will be able to sign in once your account has been approved.";
+
+      } catch (error) {
+        message.className = "message error";
+        message.textContent =
+          error.message === "Failed to fetch"
+            ? "Unable to reach the account service. Please try again later."
+            : error.message;
+
+      } finally {
+        button.disabled = false;
+        button.textContent = "SUBMIT REGISTRATION";
+      }
+    });
+  </script>
+</body>
+</html>

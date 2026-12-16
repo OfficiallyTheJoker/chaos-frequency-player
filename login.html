@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090D">
+  <title>Artist Sign In | CHAOS FREQUENCY</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 25px 16px;
+      background: #09090D;
+      color: #F4F4F5;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      margin: 55px auto;
+      padding: 32px 25px;
+      border: 1px solid #292934;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #171720, #0D0D13);
+      box-shadow: 0 0 40px rgba(57,211,83,.08);
+    }
+
+    .signal {
+      color: #39D353;
+      text-align: center;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 4px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 29px;
+      margin: 20px 0 8px;
+    }
+
+    h1 span { color: #39D353; }
+
+    .subtitle {
+      color: #A5A5B0;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    label {
+      display: block;
+      margin: 18px 0 8px;
+      color: #C6C6CE;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      border: 1px solid #353541;
+      border-radius: 9px;
+      background: #09090D;
+      color: white;
+      font-size: 15px;
+    }
+
+    input:focus {
+      outline: 1px solid #39D353;
+      border-color: #39D353;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 27px;
+      padding: 16px;
+      border: none;
+      border-radius: 30px;
+      background: #39D353;
+      color: #09090D;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .message {
+      display: none;
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .success {
+      display: block;
+      color: #A9F4B5;
+      border: 1px solid #39D353;
+      background: rgba(57,211,83,.08);
+    }
+
+    .error {
+      display: block;
+      color: #FFAAAA;
+      border: 1px solid #F04444;
+      background: rgba(240,68,68,.08);
+    }
+
+    .links {
+      margin-top: 25px;
+      text-align: center;
+      font-size: 13px;
+      line-height: 2.2;
+    }
+
+    a {
+      color: #39D353;
+      text-decoration: none;
+    }
+
+    .register {
+      color: #B98AE8;
+    }
+
+    footer {
+      margin-top: 30px;
+      color: #777783;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    footer strong { color: #8529CF; }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <div class="signal">● ARTIST PORTAL</div>
+
+    <h1>ARTIST <span>SIGN IN</span></h1>
+
+    <p class="subtitle">
+      Welcome back to CHAOS FREQUENCY.
+      Sign in to access your artist account.
+    </p>
+
+    <form id="loginForm">
+      <label for="email">Email Address</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        maxlength="255"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">Password</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        maxlength="128"
+        autocomplete="current-password"
+        required
+      >
+
+      <button id="submitButton" type="submit">
+        SIGN IN
+      </button>
+    </form>
+
+    <div id="message" class="message" role="status"
+      aria-live="polite"></div>
+
+    <div class="links">
+      New to CHAOS FREQUENCY?<br>
+      <a class="register" href="register.html">
+        CREATE AN ARTIST ACCOUNT
+      </a>
+      <br>
+      <a href="https://sites.google.com/view/chaosfrequency/listen-live?authuser=0">
+        ← RETURN TO CHAOS FREQUENCY
+      </a>
+    </div>
+
+    <footer>
+      <strong>CHAOS FREQUENCY</strong><br>
+      The Sound of Controlled Chaos<br>
+      Founded by OfficiallyTheJoker
+    </footer>
+  </main>
+
+  <script>
+    const API_URL =
+      "https://chaos-frequency-production.up.railway.app/api/artist-auth";
+
+    const form = document.getElementById("loginForm");
+    const button = document.getElementById("submitButton");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      message.className = "message";
+      message.textContent = "";
+
+      if (!form.reportValidity()) return;
+
+      button.disabled = true;
+      button.textContent = "SIGNING IN...";
+
+      const payload = {
+        email: form.email.value.trim(),
+        password: form.password.value
+      };
+
+      try {
+        const response = await fetch(`${API_URL}/login`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          if (data.accountStatus === "pending_approval") {
+            throw new Error(
+              "Your registration is awaiting administrator approval. Please try again after your account has been approved."
+            );
+          }
+
+          if (data.accountStatus === "rejected") {
+            throw new Error(
+              "Your artist account was not approved. Please contact CHAOS FREQUENCY."
+            );
+          }
+
+          if (data.accountStatus === "suspended") {
+            throw new Error(
+              "Your artist account is currently suspended. Please contact CHAOS FREQUENCY."
+            );
+          }
+
+          throw new Error(data.error || "Sign-in failed.");
+        }
+
+        if (!data.token) {
+          throw new Error("The account service did not return a session.");
+        }
+
+        // Keep the session in this browser tab only.
+        // Never store the session token in the URL.
+        sessionStorage.setItem("cf_artist_token", data.token);
+
+        message.className = "message success";
+        message.textContent = "Sign-in successful. Opening your dashboard...";
+
+        window.location.href = "dashboard.html";
+
+      } catch (error) {
+        message.className = "message error";
+        message.textContent =
+          error.message === "Failed to fetch"
+            ? "Unable to reach the account service. Please try again later."
+            : error.message;
+
+        button.disabled = false;
+        button.textContent = "SIGN IN";
+      }
+    });
+  </script>
+</body>
+</html>

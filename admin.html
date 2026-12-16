@@ -65,6 +65,7 @@
     h3 {
       color: var(--green);
       margin-top: 0;
+      overflow-wrap: anywhere;
     }
 
     label {
@@ -113,7 +114,7 @@
       margin-top: 12px;
     }
 
-    .submission, .track {
+    .submission, .track, .account {
       border: 1px solid var(--border);
       border-left: 4px solid var(--purple);
       border-radius: 9px;
@@ -122,8 +123,16 @@
       background: #101017;
     }
 
-    .track.active {
+    .track.active, .account.active {
       border-left-color: var(--green);
+    }
+
+    .account.pending_approval {
+      border-left-color: var(--yellow);
+    }
+
+    .account.rejected, .account.suspended {
+      border-left-color: var(--red);
     }
 
     .metadata {
@@ -158,6 +167,23 @@
       line-height: 1.6;
     }
 
+    .profile {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin: 12px 0;
+      background: #15151D;
+    }
+
+    .profile h4 {
+      margin: 0 0 8px;
+      color: var(--green);
+    }
+
+    .account-actions {
+      margin-top: 12px;
+    }
+
     @media (min-width: 800px) {
       body {
         max-width: 1100px;
@@ -185,7 +211,7 @@
   <input
     id="apiUrl"
     type="url"
-    placeholder="https://your-api-host.example"
+    value="https://chaos-frequency-production.up.railway.app"
     autocomplete="url"
   >
 
@@ -204,6 +230,43 @@
 
   <div id="connectionStatus" class="status">
     Not connected.
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Artist Account Management</h2>
+
+  <p class="section-note">
+    Review new artist registrations and control account access.
+    New accounts require manual approval before artists can access
+    their dashboards.
+  </p>
+
+  <div class="filter-grid">
+    <div>
+      <label for="accountStatusFilter">Account status</label>
+      <select id="accountStatusFilter">
+        <option value="pending_approval">Pending approval</option>
+        <option value="active">Active</option>
+        <option value="rejected">Rejected</option>
+        <option value="suspended">Suspended</option>
+        <option value="all">All accounts</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="primary" id="refreshAccounts">
+      Refresh Artist Accounts
+    </button>
+  </div>
+
+  <div id="accountCount" class="status">
+    No artist accounts loaded.
+  </div>
+
+  <div id="accounts">
+    <p class="status">Connect to the backend to load artist accounts.</p>
   </div>
 </section>
 
@@ -275,6 +338,7 @@
   const connectionStatus = document.getElementById("connectionStatus");
   const submissionsContainer = document.getElementById("submissions");
   const tracksContainer = document.getElementById("tracks");
+  const accountsContainer = document.getElementById("accounts");
 
   function setStatus(message, type = "") {
     connectionStatus.textContent = message;
@@ -334,12 +398,20 @@
         throw new Error("API is not operational.");
       }
 
+      // Verify the administrator key against a protected endpoint.
+      await apiRequest("/api/admin/artist-accounts?status=pending_approval");
+
       setStatus("API connected. Database: " + result.database, "success");
 
-      await Promise.all([loadSubmissions(), loadTracks()]);
+      await Promise.all([
+        loadSubmissions(),
+        loadTracks(),
+        loadArtistAccounts()
+      ]);
     } catch (error) {
       connected = false;
       adminKey = "";
+      document.getElementById("adminKey").value = "";
       setStatus(error.message, "error");
     }
   }
@@ -354,8 +426,11 @@
     setStatus("Disconnected.");
     submissionsContainer.textContent = "Connect to load submissions.";
     tracksContainer.textContent = "Connect to load tracks.";
+    accountsContainer.textContent = "Connect to load artist accounts.";
+
     document.getElementById("submissionCount").textContent = "No submissions loaded.";
     document.getElementById("trackCount").textContent = "No tracks loaded.";
+    document.getElementById("accountCount").textContent = "No artist accounts loaded.";
   }
 
   function createElement(tag, className, text) {
@@ -373,6 +448,155 @@
         : String(value));
     container.appendChild(line);
   }
+
+  // ARTIST ACCOUNT MANAGEMENT
+
+  async function loadArtistAccounts() {
+    try {
+      accountsContainer.textContent = "Loading artist accounts...";
+
+      const status = document.getElementById("accountStatusFilter").value;
+      const data = await apiRequest(
+        "/api/admin/artist-accounts?status=" + encodeURIComponent(status)
+      );
+
+      const accounts = Array.isArray(data.accounts) ? data.accounts : [];
+
+      document.getElementById("accountCount").textContent =
+        accounts.length + " artist accounts returned.";
+
+      accountsContainer.replaceChildren();
+
+      if (!accounts.length) {
+        accountsContainer.textContent = "No artist accounts found for this filter.";
+        return;
+      }
+
+      accounts.forEach(renderArtistAccount);
+    } catch (error) {
+      accountsContainer.textContent = error.message;
+      setStatus(error.message, "error");
+    }
+  }
+
+  function renderArtistAccount(account) {
+    const status = String(account.account_status || "unknown");
+    const card = createElement("article", "account " + status);
+
+    card.appendChild(
+      createElement("h3", "", account.email || "Unknown email")
+    );
+
+    addField(card, "Account ID", account.account_id);
+    addField(card, "Account status", status);
+    addField(card, "Created", account.created_at);
+    addField(card, "Last updated", account.updated_at);
+
+    const profiles = Array.isArray(account.profiles) ? account.profiles : [];
+
+    card.appendChild(
+      createElement("h4", "", "Artist Profiles (" + profiles.length + "/2)")
+    );
+
+    if (!profiles.length) {
+      card.appendChild(
+        createElement("p", "warning", "No artist profiles are linked to this account.")
+      );
+    }
+
+    profiles.forEach((profile, index) => {
+      const profileCard = createElement("div", "profile");
+
+      profileCard.appendChild(
+        createElement("h4", "", "Profile " + (index + 1) + ": " + (profile.artist_name || "Unnamed artist"))
+      );
+
+      addField(profileCard, "Artist ID", profile.artist_id);
+      addField(profileCard, "Country", profile.country);
+      addField(profileCard, "Genre", profile.genre);
+      addField(profileCard, "Bio", profile.bio);
+      addField(profileCard, "Website", profile.website_url);
+      addField(profileCard, "Social links", profile.social_links);
+      addField(profileCard, "Profile image URL", profile.profile_image_url);
+
+      card.appendChild(profileCard);
+    });
+
+    const actions = createElement("div", "account-actions");
+
+    if (status === "pending_approval") {
+      const approveButton = createElement("button", "primary", "Approve Account");
+      approveButton.addEventListener("click", () =>
+        updateArtistAccount(account.account_id, "approve")
+      );
+
+      const rejectButton = createElement("button", "danger", "Reject Account");
+      rejectButton.addEventListener("click", () =>
+        updateArtistAccount(account.account_id, "reject")
+      );
+
+      actions.append(approveButton, rejectButton);
+    } else if (status === "active") {
+      const suspendButton = createElement("button", "danger", "Suspend Account");
+      suspendButton.addEventListener("click", () =>
+        updateArtistAccount(account.account_id, "suspend")
+      );
+
+      actions.appendChild(suspendButton);
+    } else if (status === "suspended") {
+      const reactivateButton = createElement("button", "primary", "Reactivate Account");
+      reactivateButton.addEventListener("click", () =>
+        updateArtistAccount(account.account_id, "reactivate")
+      );
+
+      actions.appendChild(reactivateButton);
+    } else if (status === "rejected") {
+      actions.appendChild(
+        createElement("p", "warning", "This account has been rejected. No account action is available.")
+      );
+    }
+
+    card.appendChild(actions);
+    accountsContainer.appendChild(card);
+  }
+
+  async function updateArtistAccount(id, action) {
+    const labels = {
+      approve: "approve this artist account",
+      reject: "reject this artist account",
+      suspend: "suspend this artist account",
+      reactivate: "reactivate this artist account"
+    };
+
+    const message = labels[action];
+
+    if (!message) {
+      alert("Unknown account action.");
+      return;
+    }
+
+    if (!confirm("Are you sure you want to " + message + "?")) {
+      return;
+    }
+
+    try {
+      const result = await apiRequest(
+        "/api/admin/artist-accounts/" +
+          encodeURIComponent(id) + "/" + action,
+        {
+          method: "POST",
+          body: "{}"
+        }
+      );
+
+      alert(result.message || "Artist account updated.");
+      await loadArtistAccounts();
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  // SUBMISSION MANAGEMENT
 
   async function downloadSubmissionAudio(id, title) {
     if (!connected) {
@@ -596,6 +820,8 @@
     }
   }
 
+  // TRACK LIBRARY
+
   async function loadTracks() {
     try {
       tracksContainer.textContent = "Loading track library...";
@@ -692,8 +918,12 @@
     }
   }
 
+  // BUTTON EVENTS
+
   document.getElementById("connectButton").addEventListener("click", connectAPI);
   document.getElementById("disconnectButton").addEventListener("click", disconnectAPI);
+  document.getElementById("refreshAccounts").addEventListener("click", loadArtistAccounts);
+  document.getElementById("accountStatusFilter").addEventListener("change", loadArtistAccounts);
   document.getElementById("refreshSubmissions").addEventListener("click", loadSubmissions);
   document.getElementById("refreshTracks").addEventListener("click", loadTracks);
 </script>

@@ -114,6 +114,41 @@
       object-fit: cover;
     }
 
+    .photo-area {
+      margin: 18px 0 24px;
+      padding: 17px;
+      border: 1px solid #393944;
+      border-radius: 11px;
+      background: #09090D;
+    }
+
+    .photo-preview {
+      display: none;
+      width: 140px;
+      height: 140px;
+      margin: 12px auto 16px;
+      border: 2px solid #8529CF;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #171720;
+    }
+
+    .photo-placeholder {
+      display: flex;
+      width: 140px;
+      height: 140px;
+      margin: 12px auto 16px;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed #555562;
+      border-radius: 50%;
+      color: #858591;
+      background: #171720;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
     .empty {
       color: #A5A5B0;
       font-size: 13px;
@@ -205,6 +240,11 @@
       border: 1px solid #454552;
     }
 
+    .danger-button {
+      background: #401B24;
+      border: 1px solid #F04444;
+    }
+
     .links {
       margin-top: 22px;
       text-align: center;
@@ -226,6 +266,10 @@
     }
 
     footer strong { color: #8529CF; }
+
+    .file-input {
+      display: none;
+    }
   </style>
 </head>
 
@@ -264,13 +308,63 @@
       <h2>Edit Artist Profile</h2>
 
       <p class="empty">
-        Update the information listeners will eventually see
-        on your public artist profile.
+        Update the information listeners will see on your
+        public artist profile.
       </p>
 
       <div id="profileSelectorArea" hidden>
         <label for="profileSelector">Choose artist profile</label>
         <select id="profileSelector"></select>
+      </div>
+
+      <div class="photo-area">
+        <label>Artist Profile Picture</label>
+
+        <p class="hint">
+          Upload a JPG, PNG, or WebP image. Maximum file size: 5 MB.
+        </p>
+
+        <div id="photoPlaceholder" class="photo-placeholder">
+          NO PROFILE<br>PHOTO
+        </div>
+
+        <img
+          id="photoPreview"
+          class="photo-preview"
+          alt="Artist profile picture preview"
+        >
+
+        <input
+          id="photoFile"
+          class="file-input"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+        >
+
+        <button
+          id="choosePhotoButton"
+          class="secondary-button"
+          type="button"
+        >
+          CHOOSE PHOTO
+        </button>
+
+        <button
+          id="uploadPhotoButton"
+          type="button"
+          disabled
+        >
+          UPLOAD PROFILE PHOTO
+        </button>
+
+        <button
+          id="removePhotoButton"
+          class="danger-button"
+          type="button"
+          hidden
+        >
+          REMOVE PROFILE PHOTO
+        </button>
       </div>
 
       <form id="profileForm">
@@ -322,19 +416,9 @@
 Instagram: https://...
 Spotify: https://..."
         ></textarea>
+
         <p class="hint">
           Add your social links as text, one per line.
-        </p>
-
-        <label for="profileImageUrl">Profile Picture URL</label>
-        <input
-          id="profileImageUrl"
-          type="url"
-          maxlength="2048"
-          placeholder="https://example.com/image.jpg"
-        >
-        <p class="hint">
-          Use a direct HTTPS image address.
         </p>
 
         <button id="saveButton" type="submit">
@@ -375,7 +459,11 @@ Spotify: https://..."
     const API_URL =
       "https://chaos-frequency-production.up.railway.app/api/artist-auth";
 
+    const PUBLIC_API_URL =
+      "https://chaos-frequency-production.up.railway.app/api/public";
+
     const TOKEN_KEY = "cf_artist_token";
+    const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
 
     const message = document.getElementById("message");
     const logoutButton = document.getElementById("logoutButton");
@@ -383,23 +471,32 @@ Spotify: https://..."
     const profileForm = document.getElementById("profileForm");
     const profileSelector = document.getElementById("profileSelector");
 
+    const photoFile = document.getElementById("photoFile");
+    const photoPreview = document.getElementById("photoPreview");
+    const photoPlaceholder = document.getElementById("photoPlaceholder");
+    const choosePhotoButton = document.getElementById("choosePhotoButton");
+    const uploadPhotoButton = document.getElementById("uploadPhotoButton");
+    const removePhotoButton = document.getElementById("removePhotoButton");
+
     const fields = {
       artistName: document.getElementById("artistName"),
       country: document.getElementById("country"),
       genre: document.getElementById("genre"),
       bio: document.getElementById("bio"),
       websiteUrl: document.getElementById("websiteUrl"),
-      socialLinks: document.getElementById("socialLinks"),
-      profileImageUrl: document.getElementById("profileImageUrl")
+      socialLinks: document.getElementById("socialLinks")
     };
 
     let sessionToken = null;
     let artistProfiles = [];
     let selectedArtistId = null;
+    let selectedPhotoFile = null;
+    let previewObjectUrl = null;
 
     function showMessage(text, type) {
       message.className = `message ${type}`;
       message.textContent = text;
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function clearMessage() {
@@ -424,6 +521,40 @@ Spotify: https://..."
       return element;
     }
 
+    function getPhotoUrl(profile) {
+      if (profile.has_profile_image) {
+        return `${PUBLIC_API_URL}/artists/${encodeURIComponent(profile.artist_id || profile.id)}/photo?v=${Date.now()}`;
+      }
+
+      if (profile.profile_image_url) {
+        try {
+          const url = new URL(profile.profile_image_url);
+          if (url.protocol === "https:") return url.href;
+        } catch (error) {
+          // Ignore invalid image addresses.
+        }
+      }
+
+      return null;
+    }
+
+    function displayPhoto(url) {
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+      }
+
+      if (url) {
+        photoPreview.src = url;
+        photoPreview.style.display = "block";
+        photoPlaceholder.style.display = "none";
+      } else {
+        photoPreview.removeAttribute("src");
+        photoPreview.style.display = "none";
+        photoPlaceholder.style.display = "flex";
+      }
+    }
+
     function renderProfiles(profiles) {
       const container = document.getElementById("profiles");
       container.replaceChildren();
@@ -444,21 +575,15 @@ Spotify: https://..."
         const card = document.createElement("article");
         card.className = "profile";
 
-        if (profile.profile_image_url) {
-          try {
-            const imageUrl = new URL(profile.profile_image_url);
+        const imageUrl = getPhotoUrl(profile);
 
-            if (imageUrl.protocol === "https:") {
-              const image = document.createElement("img");
-              image.className = "profile-image";
-              image.src = imageUrl.href;
-              image.alt = "Artist profile image";
-              image.referrerPolicy = "no-referrer";
-              card.appendChild(image);
-            }
-          } catch (error) {
-            // Ignore invalid image addresses.
-          }
+        if (imageUrl) {
+          const image = document.createElement("img");
+          image.className = "profile-image";
+          image.src = imageUrl;
+          image.alt = "Artist profile image";
+          image.referrerPolicy = "no-referrer";
+          card.appendChild(image);
         }
 
         addText(
@@ -502,7 +627,13 @@ Spotify: https://..."
       fields.bio.value = profile.bio || "";
       fields.websiteUrl.value = profile.website_url || "";
       fields.socialLinks.value = profile.social_links || "";
-      fields.profileImageUrl.value = profile.profile_image_url || "";
+
+      displayPhoto(getPhotoUrl(profile));
+
+      selectedPhotoFile = null;
+      photoFile.value = "";
+      uploadPhotoButton.disabled = true;
+      removePhotoButton.hidden = !profile.has_profile_image;
     }
 
     function selectProfile(artistId) {
@@ -583,6 +714,7 @@ Spotify: https://..."
         } else {
           profileForm.hidden = true;
           document.getElementById("profileSelectorArea").hidden = true;
+          document.getElementById("editorCard").hidden = true;
         }
 
       } catch (error) {
@@ -597,6 +729,169 @@ Spotify: https://..."
 
     profileSelector.addEventListener("change", () => {
       selectProfile(profileSelector.value);
+    });
+
+    choosePhotoButton.addEventListener("click", () => {
+      if (!selectedArtistId) {
+        showMessage("Please select an artist profile first.", "error");
+        return;
+      }
+
+      photoFile.click();
+    });
+
+    photoFile.addEventListener("change", () => {
+      clearMessage();
+
+      const file = photoFile.files[0];
+
+      if (!file) return;
+
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ];
+
+      if (!allowedTypes.includes(file.type)) {
+        photoFile.value = "";
+        selectedPhotoFile = null;
+        uploadPhotoButton.disabled = true;
+        showMessage("Please choose a JPG, PNG, or WebP image.", "error");
+        return;
+      }
+
+      if (file.size > MAX_PHOTO_SIZE) {
+        photoFile.value = "";
+        selectedPhotoFile = null;
+        uploadPhotoButton.disabled = true;
+        showMessage("Your image is larger than 5 MB. Please choose a smaller image.", "error");
+        return;
+      }
+
+      selectedPhotoFile = file;
+
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+      }
+
+      previewObjectUrl = URL.createObjectURL(file);
+      photoPreview.src = previewObjectUrl;
+      photoPreview.style.display = "block";
+      photoPlaceholder.style.display = "none";
+
+      uploadPhotoButton.disabled = false;
+    });
+
+    uploadPhotoButton.addEventListener("click", async () => {
+      if (!selectedPhotoFile || !selectedArtistId) {
+        showMessage("Choose a valid image before uploading.", "error");
+        return;
+      }
+
+      clearMessage();
+
+      const formData = new FormData();
+      formData.append("photo", selectedPhotoFile);
+
+      uploadPhotoButton.disabled = true;
+      choosePhotoButton.disabled = true;
+      uploadPhotoButton.textContent = "UPLOADING PHOTO...";
+
+      try {
+        const response = await fetch(
+          `${API_URL}/profiles/${encodeURIComponent(selectedArtistId)}/photo`,
+          {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${sessionToken}`
+            },
+            body: formData
+          }
+        );
+
+        const data = await response.json();
+
+        if (response.status === 401 || response.status === 403) {
+          clearSession();
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to upload your photo.");
+        }
+
+        const savedArtistId = selectedArtistId;
+
+        selectedPhotoFile = null;
+        photoFile.value = "";
+
+        await loadDashboard(savedArtistId);
+
+        showMessage(
+          "Your artist profile picture has been uploaded successfully.",
+          "success"
+        );
+
+      } catch (error) {
+        showMessage(error.message, "error");
+      } finally {
+        uploadPhotoButton.textContent = "UPLOAD PROFILE PHOTO";
+        choosePhotoButton.disabled = false;
+        uploadPhotoButton.disabled = !selectedPhotoFile;
+      }
+    });
+
+    removePhotoButton.addEventListener("click", async () => {
+      if (!selectedArtistId) return;
+
+      const confirmed = window.confirm(
+        "Are you sure you want to remove this artist profile picture?"
+      );
+
+      if (!confirmed) return;
+
+      clearMessage();
+      removePhotoButton.disabled = true;
+      removePhotoButton.textContent = "REMOVING PHOTO...";
+
+      try {
+        const response = await fetch(
+          `${API_URL}/profiles/${encodeURIComponent(selectedArtistId)}/photo`,
+          {
+            method: "DELETE",
+            headers: {
+              "Authorization": `Bearer ${sessionToken}`
+            }
+          }
+        );
+
+        const data = await response.json();
+
+        if (response.status === 401 || response.status === 403) {
+          clearSession();
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to remove your photo.");
+        }
+
+        const savedArtistId = selectedArtistId;
+
+        await loadDashboard(savedArtistId);
+
+        showMessage(
+          "Your artist profile picture has been removed.",
+          "success"
+        );
+
+      } catch (error) {
+        showMessage(error.message, "error");
+      } finally {
+        removePhotoButton.disabled = false;
+        removePhotoButton.textContent = "REMOVE PROFILE PHOTO";
+      }
     });
 
     profileForm.addEventListener("submit", async (event) => {
@@ -615,7 +910,7 @@ Spotify: https://..."
         bio: fields.bio.value.trim(),
         websiteUrl: fields.websiteUrl.value.trim(),
         socialLinks: fields.socialLinks.value.trim(),
-        profileImageUrl: fields.profileImageUrl.value.trim()
+        profileImageUrl: ""
       };
 
       saveButton.disabled = true;

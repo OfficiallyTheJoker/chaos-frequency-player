@@ -1,0 +1,422 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090D">
+  <title>Artist Dashboard | CHAOS FREQUENCY</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 16px;
+      background: #09090D;
+      color: #F4F4F5;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      margin: 25px auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .signal {
+      color: #39D353;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 4px;
+    }
+
+    h1 {
+      margin: 15px 0 8px;
+      font-size: 29px;
+    }
+
+    h1 span { color: #39D353; }
+
+    .subtitle {
+      color: #A5A5B0;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .card {
+      margin-bottom: 18px;
+      padding: 23px;
+      border: 1px solid #292934;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #171720, #0D0D13);
+    }
+
+    .card h2 {
+      margin: 0 0 18px;
+      color: #39D353;
+      font-size: 17px;
+    }
+
+    .account-email {
+      overflow-wrap: anywhere;
+      color: #FFFFFF;
+      font-size: 15px;
+    }
+
+    .status {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 7px 12px;
+      border: 1px solid #39D353;
+      border-radius: 20px;
+      color: #A9F4B5;
+      background: rgba(57,211,83,.08);
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .profile {
+      margin-top: 14px;
+      padding: 17px;
+      border: 1px solid #353541;
+      border-radius: 11px;
+      background: #09090D;
+    }
+
+    .profile h3 {
+      margin: 0 0 12px;
+      color: #FFFFFF;
+      font-size: 17px;
+    }
+
+    .profile p {
+      margin: 8px 0;
+      color: #B9B9C3;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .profile strong {
+      color: #C6C6CE;
+    }
+
+    .profile-image {
+      display: block;
+      width: 90px;
+      height: 90px;
+      margin-bottom: 14px;
+      border: 1px solid #8529CF;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .empty {
+      color: #A5A5B0;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .message {
+      display: none;
+      margin-bottom: 18px;
+      padding: 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .error {
+      display: block;
+      color: #FFAAAA;
+      border: 1px solid #F04444;
+      background: rgba(240,68,68,.08);
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 30px;
+      background: #8529CF;
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .links {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 13px;
+      line-height: 2.2;
+    }
+
+    a {
+      color: #39D353;
+      text-decoration: none;
+    }
+
+    footer {
+      margin-top: 30px;
+      color: #777783;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    footer strong { color: #8529CF; }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <header>
+      <div class="signal">● ARTIST CONTROL CENTER</div>
+      <h1>CHAOS <span>DASHBOARD</span></h1>
+      <p class="subtitle">
+        Your artist account and profile overview.
+      </p>
+    </header>
+
+    <div id="message" class="message" role="alert"
+      aria-live="polite"></div>
+
+    <section class="card">
+      <h2>Account Overview</h2>
+      <p class="account-email" id="accountEmail">
+        Loading account...
+      </p>
+      <span class="status" id="accountStatus">
+        VERIFYING SESSION
+      </span>
+    </section>
+
+    <section class="card">
+      <h2>My Artist Profiles</h2>
+      <p class="empty" id="profileCount">
+        Loading your profiles...
+      </p>
+      <div id="profiles"></div>
+    </section>
+
+    <section class="card">
+      <h2>Artist Account Management</h2>
+      <p class="empty">
+        Your account can manage up to two artist profiles.
+        Profile editing, additional profile creation, and
+        submission management will be added after the account
+        management services are implemented.
+      </p>
+    </section>
+
+    <section class="card">
+      <button id="logoutButton" type="button">
+        SIGN OUT
+      </button>
+    </section>
+
+    <div class="links">
+      <a href="https://sites.google.com/view/chaosfrequency/listen-live?authuser=0">
+        ← RETURN TO CHAOS FREQUENCY
+      </a>
+    </div>
+
+    <footer>
+      <strong>CHAOS FREQUENCY</strong><br>
+      The Sound of Controlled Chaos<br>
+      Founded by OfficiallyTheJoker
+    </footer>
+  </main>
+
+  <script>
+    const API_URL =
+      "https://chaos-frequency-production.up.railway.app/api/artist-auth";
+
+    const TOKEN_KEY = "cf_artist_token";
+
+    const message = document.getElementById("message");
+    const logoutButton = document.getElementById("logoutButton");
+
+    let sessionToken = null;
+
+    function showError(text) {
+      message.className = "message error";
+      message.textContent = text;
+    }
+
+    function clearSession() {
+      try {
+        sessionStorage.removeItem(TOKEN_KEY);
+      } catch (error) {
+        // Continue to sign-in even if browser storage is unavailable.
+      }
+
+      window.location.replace("login.html");
+    }
+
+    function addText(parent, tag, text) {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      parent.appendChild(element);
+      return element;
+    }
+
+    function renderProfiles(profiles) {
+      const container = document.getElementById("profiles");
+      container.replaceChildren();
+
+      document.getElementById("profileCount").textContent =
+        `${profiles.length} of 2 artist profiles linked to this account.`;
+
+      if (!profiles.length) {
+        addText(
+          container,
+          "p",
+          "No artist profiles are currently linked to this account."
+        );
+        return;
+      }
+
+      profiles.forEach((profile, index) => {
+        const card = document.createElement("article");
+        card.className = "profile";
+
+        if (profile.profile_image_url) {
+          try {
+            const imageUrl = new URL(profile.profile_image_url);
+
+            if (imageUrl.protocol === "https:") {
+              const image = document.createElement("img");
+              image.className = "profile-image";
+              image.src = imageUrl.href;
+              image.alt = "Artist profile image";
+              image.referrerPolicy = "no-referrer";
+              card.appendChild(image);
+            }
+          } catch (error) {
+            // Ignore invalid profile image addresses.
+          }
+        }
+
+        addText(
+          card,
+          "h3",
+          profile.artist_name || `Artist Profile ${index + 1}`
+        );
+
+        addText(card, "p", `Country: ${profile.country || "Not provided"}`);
+        addText(card, "p", `Genre: ${profile.genre || "Not provided"}`);
+
+        if (profile.bio) {
+          addText(card, "p", `Bio: ${profile.bio}`);
+        }
+
+        if (profile.website_url) {
+          try {
+            const website = new URL(profile.website_url);
+
+            if (website.protocol === "https:") {
+              const link = document.createElement("a");
+              link.href = website.href;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              link.textContent = "Visit artist website";
+              card.appendChild(link);
+            }
+          } catch (error) {
+            // Ignore invalid website addresses.
+          }
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    async function loadDashboard() {
+      try {
+        sessionToken = sessionStorage.getItem(TOKEN_KEY);
+      } catch (error) {
+        showError("Browser session storage is unavailable. Please sign in again.");
+        setTimeout(clearSession, 2000);
+        return;
+      }
+
+      if (!sessionToken) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_URL}/me`, {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${sessionToken}`
+          }
+        });
+
+        const data = await response.json();
+
+        if (response.status === 401 || response.status === 403) {
+          clearSession();
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to load your dashboard.");
+        }
+
+        document.getElementById("accountEmail").textContent =
+          data.account.email || "Email unavailable";
+
+        document.getElementById("accountStatus").textContent =
+          "APPROVED ACCOUNT";
+
+        renderProfiles(data.profiles || []);
+
+      } catch (error) {
+        showError(
+          error.message === "Failed to fetch"
+            ? "Unable to reach the account service. Check your connection and reload this page."
+            : error.message
+        );
+      }
+    }
+
+    logoutButton.addEventListener("click", async () => {
+      logoutButton.disabled = true;
+      logoutButton.textContent = "SIGNING OUT...";
+
+      try {
+        if (sessionToken) {
+          await fetch(`${API_URL}/logout`, {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${sessionToken}`
+            }
+          });
+        }
+      } catch (error) {
+        // Clear the local session even if the server cannot be reached.
+      }
+
+      clearSession();
+    });
+
+    loadDashboard();
+  </script>
+</body>
+</html>

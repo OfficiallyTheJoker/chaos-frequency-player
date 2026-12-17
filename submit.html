@@ -82,6 +82,12 @@
       border-color: #39D353;
     }
 
+    input[readonly] {
+      color: #A5A5B0;
+      background: #15151D;
+      cursor: default;
+    }
+
     input[type="file"] {
       padding: 12px;
     }
@@ -238,6 +244,10 @@
         type="url" maxlength="2048"
         placeholder="https://example.com">
 
+      <p class="help" id="artistAccountNote" hidden>
+        Artist information is loaded from your approved artist account.
+      </p>
+
       <h2>Track Information</h2>
 
       <label for="songTitle">Song Title *</label>
@@ -368,8 +378,10 @@
   </main>
 
   <script>
-    const API_URL =
-      "https://chaos-frequency-production.up.railway.app/api/submissions";
+    const API_BASE =
+      "https://chaos-frequency-production.up.railway.app/api";
+
+    const TOKEN_KEY = "cf_artist_token";
 
     const form = document.getElementById("submissionForm");
     const button = document.getElementById("submitButton");
@@ -379,6 +391,19 @@
     const linkSection = document.getElementById("linkSection");
     const audioFile = document.getElementById("audioFile");
     const songUrl = document.getElementById("songUrl");
+
+    const artistId = new URLSearchParams(
+      window.location.search
+    ).get("artistId");
+
+    let sessionToken = null;
+    let authenticatedArtist = false;
+    let pageReady = false;
+
+    function showMessage(text, type) {
+      message.className = `message ${type}`;
+      message.textContent = text;
+    }
 
     function updateAudioMethod() {
       const selected = document.querySelector(
@@ -403,36 +428,158 @@
       radio.addEventListener("change", updateAudioMethod);
     });
 
-    updateAudioMethod();
+    function blockSubmission(error) {
+      pageReady = false;
+      button.disabled = true;
+      showMessage(error, "error");
+    }
+
+    async function loadAuthenticatedArtist() {
+      if (!/^\d+$/.test(artistId || "")) {
+        blockSubmission(
+          "The artist profile link is invalid. Please return to your artist dashboard and try again."
+        );
+        return;
+      }
+
+      if (!sessionToken) {
+        blockSubmission(
+          "Your artist login session was not found. Please sign in again through the Artist Portal."
+        );
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `${API_BASE}/artist-auth/me`,
+          {
+            headers: {
+              "Authorization": `Bearer ${sessionToken}`
+            }
+          }
+        );
+
+        const result = await response.json();
+
+        if (response.status === 401 || response.status === 403) {
+          blockSubmission(
+            "Your artist session has expired or is no longer active. Please sign in again."
+          );
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            result.error || "Unable to verify your artist account."
+          );
+        }
+
+        const profiles = result.profiles || [];
+
+        const profile = profiles.find(
+          item => String(item.artist_id) === String(artistId)
+        );
+
+        if (!profile) {
+          blockSubmission(
+            "This artist profile is not linked to your account. Return to your dashboard and select an authorized profile."
+          );
+          return;
+        }
+
+        document.getElementById("artistName").value =
+          profile.artist_name || "";
+
+        document.getElementById("email").value =
+          result.account.email || "";
+
+        document.getElementById("country").value =
+          profile.country || "";
+
+        document.getElementById("website").value =
+          profile.website_url || "";
+
+        document.getElementById("genre").value =
+          profile.genre || "";
+
+        // These details come from the verified artist profile.
+        document.getElementById("artistName").readOnly = true;
+        document.getElementById("email").readOnly = true;
+        document.getElementById("country").readOnly = true;
+        document.getElementById("website").readOnly = true;
+
+        document.getElementById("artistAccountNote").hidden = false;
+
+        authenticatedArtist = true;
+        pageReady = true;
+        button.disabled = false;
+
+        showMessage(
+          `Verified artist profile: ${profile.artist_name}. You can now submit your music.`,
+          "success"
+        );
+
+      } catch (error) {
+        blockSubmission(
+          error.message === "Failed to fetch"
+            ? "Unable to connect to the artist account service. Please check your connection and try again."
+            : error.message
+        );
+      }
+    }
+
+    async function initializePage() {
+      updateAudioMethod();
+
+      try {
+        sessionToken = sessionStorage.getItem(TOKEN_KEY);
+      } catch (error) {
+        sessionToken = null;
+      }
+
+      if (artistId) {
+        await loadAuthenticatedArtist();
+        return;
+      }
+
+      // No artist ID means this is the normal public guest form.
+      authenticatedArtist = false;
+      pageReady = true;
+      button.disabled = false;
+    }
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+
+      if (!pageReady) {
+        showMessage(
+          "Please wait until your artist account has been verified.",
+          "error"
+        );
+        return;
+      }
 
       message.textContent = "";
       message.className = "message";
 
       const data = new FormData(form);
-
       const selectedMethod = data.get("audioSource");
 
       if (selectedMethod === "upload") {
         const file = audioFile.files[0];
 
         if (!file) {
-          message.className = "message error";
-          message.textContent = "Please choose an MP3 file.";
+          showMessage("Please choose an MP3 file.", "error");
           return;
         }
 
         if (file.size > 20 * 1024 * 1024) {
-          message.className = "message error";
-          message.textContent = "MP3 files cannot exceed 20 MB.";
+          showMessage("MP3 files cannot exceed 20 MB.", "error");
           return;
         }
 
         if (!file.name.toLowerCase().endsWith(".mp3")) {
-          message.className = "message error";
-          message.textContent = "Please select an MP3 file.";
+          showMessage("Please select an MP3 file.", "error");
           return;
         }
       }
@@ -441,8 +588,7 @@
         selectedMethod === "link" &&
         !songUrl.value.trim()
       ) {
-        message.className = "message error";
-        message.textContent = "Please enter a direct MP3 link.";
+        showMessage("Please enter a direct MP3 link.", "error");
         return;
       }
 
@@ -455,12 +601,21 @@
         ).checked ? "true" : "false"
       );
 
+      let endpoint = `${API_BASE}/submissions`;
+      const headers = {};
+
+      if (authenticatedArtist) {
+        endpoint += `/artist/${encodeURIComponent(artistId)}`;
+        headers.Authorization = `Bearer ${sessionToken}`;
+      }
+
       button.disabled = true;
       button.textContent = "SUBMITTING...";
 
       try {
-        const response = await fetch(API_URL, {
+        const response = await fetch(endpoint, {
           method: "POST",
+          headers,
           body: data
         });
 
@@ -469,7 +624,9 @@
         try {
           result = await response.json();
         } catch {
-          throw new Error("The submission service returned an invalid response.");
+          throw new Error(
+            "The submission service returned an invalid response."
+          );
         }
 
         if (!response.ok) {
@@ -481,22 +638,32 @@
         form.reset();
         updateAudioMethod();
 
-        message.className = "message success";
-        message.textContent =
+        // Restore authenticated artist details after form reset.
+        if (authenticatedArtist) {
+          await loadAuthenticatedArtist();
+        }
+
+        showMessage(
           "Submission received! Your reference number is " +
           result.submissionId +
-          ". Your music is pending review. Thank you for submitting to CHAOS FREQUENCY.";
+          ". Your music is pending review. Submission does not grant broadcast permission. Thank you for submitting to CHAOS FREQUENCY.",
+          "success"
+        );
 
       } catch (error) {
-        message.className = "message error";
-        message.textContent =
+        showMessage(
           error.message ||
-          "Unable to reach the submission service. Please try again.";
+          "Unable to reach the submission service. Please try again.",
+          "error"
+        );
       } finally {
-        button.disabled = false;
         button.textContent = "SUBMIT MUSIC FOR REVIEW";
+        button.disabled = !pageReady;
       }
     });
+
+    button.disabled = true;
+    initializePage();
   </script>
 </body>
 </html>

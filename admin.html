@@ -114,7 +114,7 @@
       margin-top: 12px;
     }
 
-    .submission, .track, .account {
+    .submission, .track, .account, .delivery {
       border: 1px solid var(--border);
       border-left: 4px solid var(--purple);
       border-radius: 9px;
@@ -123,15 +123,19 @@
       background: #101017;
     }
 
-    .track.active, .account.active {
+    .track.active, .account.active, .delivery.uploaded {
       border-left-color: var(--green);
     }
 
-    .account.pending_approval {
+    .account.pending_approval,
+    .delivery.pending,
+    .delivery.uploading {
       border-left-color: var(--yellow);
     }
 
-    .account.rejected, .account.suspended {
+    .account.rejected,
+    .account.suspended,
+    .delivery.failed {
       border-left-color: var(--red);
     }
 
@@ -207,6 +211,44 @@
       font-size: 13px;
       color: var(--silver);
       margin-top: 8px;
+    }
+
+    .delivery-status {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #353541;
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .delivery-status.uploaded { color: var(--green); }
+    .delivery-status.failed { color: var(--red); }
+    .delivery-status.pending,
+    .delivery-status.uploading { color: var(--yellow); }
+
+    .delivery-error {
+      padding: 12px;
+      margin-top: 12px;
+      background: #241313;
+      border: 1px solid #663030;
+      border-radius: 7px;
+      color: #FF9B9B;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .delivery-success {
+      padding: 12px;
+      margin-top: 12px;
+      background: #102015;
+      border: 1px solid #245B32;
+      border-radius: 7px;
+      color: var(--green);
+      font-size: 13px;
     }
 
     @media (min-width: 800px) {
@@ -355,18 +397,55 @@
   </div>
 </section>
 
+<section class="panel">
+  <h2>Station Delivery Monitor</h2>
+
+  <p class="section-note">
+    Monitor approved tracks being delivered to the CHAOS FREQUENCY
+    streaming host. This section displays delivery records created
+    by the station worker. It does not control or restart the worker.
+  </p>
+
+  <div class="filter-grid">
+    <div>
+      <label for="deliveryStatusFilter">Delivery status</label>
+      <select id="deliveryStatusFilter">
+        <option value="all">All deliveries</option>
+        <option value="pending">Pending</option>
+        <option value="uploading">Uploading</option>
+        <option value="uploaded">Uploaded</option>
+        <option value="failed">Failed</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="primary" id="refreshDeliveries">
+      Refresh Station Deliveries
+    </button>
+  </div>
+
+  <div id="deliveryCount" class="status">
+    No delivery records loaded.
+  </div>
+
+  <div id="deliveries">
+    <p class="status">Connect to the backend to load station deliveries.</p>
+  </div>
+</section>
+
 <script>
   let apiBase = "";
   let adminKey = "";
   let connected = false;
 
-  // Tracks temporary audio URLs for safe cleanup.
   const activeAudioUrls = new Set();
 
   const connectionStatus = document.getElementById("connectionStatus");
   const submissionsContainer = document.getElementById("submissions");
   const tracksContainer = document.getElementById("tracks");
   const accountsContainer = document.getElementById("accounts");
+  const deliveriesContainer = document.getElementById("deliveries");
 
   function setStatus(message, type = "") {
     connectionStatus.textContent = message;
@@ -441,7 +520,6 @@
         throw new Error("API is not operational.");
       }
 
-      // Verify administrator access against a protected endpoint.
       await apiRequest("/api/admin/artist-accounts?status=pending_approval");
 
       setStatus("API connected. Database: " + result.database, "success");
@@ -449,7 +527,8 @@
       await Promise.all([
         loadSubmissions(),
         loadTracks(),
-        loadArtistAccounts()
+        loadArtistAccounts(),
+        loadDeliveries()
       ]);
 
     } catch (error) {
@@ -474,10 +553,12 @@
     submissionsContainer.textContent = "Connect to load submissions.";
     tracksContainer.textContent = "Connect to load tracks.";
     accountsContainer.textContent = "Connect to load artist accounts.";
+    deliveriesContainer.textContent = "Connect to load station deliveries.";
 
     document.getElementById("submissionCount").textContent = "No submissions loaded.";
     document.getElementById("trackCount").textContent = "No tracks loaded.";
     document.getElementById("accountCount").textContent = "No artist accounts loaded.";
+    document.getElementById("deliveryCount").textContent = "No delivery records loaded.";
   }
 
   function createElement(tag, className, text) {
@@ -498,6 +579,18 @@
         : String(value));
 
     container.appendChild(line);
+  }
+
+  function formatDate(value) {
+    if (!value) return "Not recorded";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return String(value);
+    }
+
+    return date.toLocaleString();
   }
 
   // =====================================================
@@ -698,9 +791,7 @@
 
     return {
       blob,
-      filename: match
-        ? match[1]
-        : null
+      filename: match ? match[1] : null
     };
   }
 
@@ -861,7 +952,6 @@
         )
       );
 
-      // In-page audio player.
       const playerContainer = createElement("div", "audio-player");
       playerContainer.hidden = true;
 
@@ -883,7 +973,6 @@
       card.appendChild(playerButton);
       card.appendChild(playerContainer);
 
-      // Original MP3 download remains available.
       const downloadButton = createElement(
         "button",
         "primary",
@@ -1203,6 +1292,123 @@
   }
 
   // =====================================================
+  // STATION DELIVERY MONITOR
+  // =====================================================
+
+  async function loadDeliveries() {
+    try {
+      deliveriesContainer.textContent = "Loading station delivery records...";
+
+      const status = document.getElementById("deliveryStatusFilter").value;
+
+      const data = await apiRequest(
+        "/api/admin/station-deliveries?status=" + encodeURIComponent(status)
+      );
+
+      const deliveries = Array.isArray(data.deliveries)
+        ? data.deliveries
+        : [];
+
+      document.getElementById("deliveryCount").textContent =
+        deliveries.length + " delivery records returned.";
+
+      deliveriesContainer.replaceChildren();
+
+      if (!deliveries.length) {
+        deliveriesContainer.textContent =
+          "No station delivery records found for this filter.";
+        return;
+      }
+
+      deliveries.forEach(renderDelivery);
+
+    } catch (error) {
+      deliveriesContainer.textContent =
+        "Unable to load station deliveries: " + error.message;
+
+      setStatus(
+        "Station delivery monitor unavailable. Check that its backend endpoint is deployed.",
+        "warning"
+      );
+    }
+  }
+
+  function renderDelivery(item) {
+    const status = String(item.delivery_status || "unknown").toLowerCase();
+
+    const card = createElement(
+      "article",
+      "delivery " + status
+    );
+
+    card.appendChild(
+      createElement("h3", "", item.song_title || "Unknown track")
+    );
+
+    const statusBadge = createElement(
+      "div",
+      "delivery-status " + status,
+      status
+    );
+
+    card.appendChild(statusBadge);
+
+    addField(card, "Delivery record ID", item.delivery_id);
+    addField(card, "Track ID", item.track_id);
+    addField(card, "Artist", item.artist_name);
+    addField(card, "Genre", item.genre);
+    addField(card, "Provider", item.provider);
+    addField(card, "Remote destination", item.remote_path);
+    addField(card, "Upload attempts", item.attempts);
+    addField(card, "Track active", item.active ? "Yes" : "No");
+    addField(card, "Submission status", item.submission_status);
+    addField(card, "Audio processing", item.audio_processing_status);
+    addField(card, "Rights clearance", item.clearance_status);
+    addField(card, "Last attempt", formatDate(item.last_attempt_at));
+    addField(card, "Uploaded at", formatDate(item.uploaded_at));
+    addField(card, "Record created", formatDate(item.created_at));
+    addField(card, "Last updated", formatDate(item.updated_at));
+
+    if (status === "uploaded") {
+      card.appendChild(
+        createElement(
+          "div",
+          "delivery-success",
+          "The station worker reports that this track was successfully uploaded to the streaming host."
+        )
+      );
+    } else if (status === "failed") {
+      const errorBox = createElement(
+        "div",
+        "delivery-error",
+        "Last delivery error: " + (item.last_error || "No error details recorded.")
+      );
+
+      card.appendChild(errorBox);
+
+    } else if (status === "pending") {
+      card.appendChild(
+        createElement(
+          "p",
+          "warning",
+          "This delivery is waiting for the station worker to process it."
+        )
+      );
+
+    } else if (status === "uploading") {
+      card.appendChild(
+        createElement(
+          "p",
+          "warning",
+          "The station worker currently reports this delivery as uploading."
+        )
+      );
+    }
+
+    deliveriesContainer.appendChild(card);
+  }
+
+  // =====================================================
   // BUTTON EVENTS
   // =====================================================
 
@@ -1223,6 +1429,12 @@
 
   document.getElementById("refreshTracks")
     .addEventListener("click", loadTracks);
+
+  document.getElementById("refreshDeliveries")
+    .addEventListener("click", loadDeliveries);
+
+  document.getElementById("deliveryStatusFilter")
+    .addEventListener("change", loadDeliveries);
 </script>
 
 </body>

@@ -178,10 +178,35 @@
     .profile h4 {
       margin: 0 0 8px;
       color: var(--green);
+      overflow-wrap: anywhere;
     }
 
     .account-actions {
       margin-top: 12px;
+    }
+
+    .audio-player {
+      margin: 14px 0;
+      padding: 14px;
+      background: #09090D;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .audio-player audio {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .audio-player audio::-webkit-media-controls-panel {
+      background-color: #C6C6CE;
+    }
+
+    .audio-status {
+      font-size: 13px;
+      color: var(--silver);
+      margin-top: 8px;
     }
 
     @media (min-width: 800px) {
@@ -335,6 +360,9 @@
   let adminKey = "";
   let connected = false;
 
+  // Tracks temporary audio URLs for safe cleanup.
+  const activeAudioUrls = new Set();
+
   const connectionStatus = document.getElementById("connectionStatus");
   const submissionsContainer = document.getElementById("submissions");
   const tracksContainer = document.getElementById("tracks");
@@ -347,6 +375,21 @@
 
   function getApiUrl() {
     return apiBase.replace(/\/+$/, "");
+  }
+
+  function clearAudioUrls() {
+    activeAudioUrls.forEach(url => URL.revokeObjectURL(url));
+    activeAudioUrls.clear();
+  }
+
+  function stopAudioPlayers() {
+    submissionsContainer.querySelectorAll("audio").forEach(audio => {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+    });
+
+    clearAudioUrls();
   }
 
   async function apiRequest(path, options = {}) {
@@ -398,7 +441,7 @@
         throw new Error("API is not operational.");
       }
 
-      // Verify the administrator key against a protected endpoint.
+      // Verify administrator access against a protected endpoint.
       await apiRequest("/api/admin/artist-accounts?status=pending_approval");
 
       setStatus("API connected. Database: " + result.database, "success");
@@ -408,6 +451,7 @@
         loadTracks(),
         loadArtistAccounts()
       ]);
+
     } catch (error) {
       connected = false;
       adminKey = "";
@@ -421,9 +465,12 @@
     adminKey = "";
     apiBase = "";
 
+    stopAudioPlayers();
+
     document.getElementById("adminKey").value = "";
 
     setStatus("Disconnected.");
+
     submissionsContainer.textContent = "Connect to load submissions.";
     tracksContainer.textContent = "Connect to load tracks.";
     accountsContainer.textContent = "Connect to load artist accounts.";
@@ -435,27 +482,34 @@
 
   function createElement(tag, className, text) {
     const element = document.createElement(tag);
+
     if (className) element.className = className;
     if (text !== undefined) element.textContent = text;
+
     return element;
   }
 
   function addField(container, label, value) {
     const line = createElement("div", "metadata");
+
     line.textContent = label + ": " +
       (value === null || value === undefined || value === ""
         ? "Not provided"
         : String(value));
+
     container.appendChild(line);
   }
 
+  // =====================================================
   // ARTIST ACCOUNT MANAGEMENT
+  // =====================================================
 
   async function loadArtistAccounts() {
     try {
       accountsContainer.textContent = "Loading artist accounts...";
 
       const status = document.getElementById("accountStatusFilter").value;
+
       const data = await apiRequest(
         "/api/admin/artist-accounts?status=" + encodeURIComponent(status)
       );
@@ -473,6 +527,7 @@
       }
 
       accounts.forEach(renderArtistAccount);
+
     } catch (error) {
       accountsContainer.textContent = error.message;
       setStatus(error.message, "error");
@@ -508,7 +563,11 @@
       const profileCard = createElement("div", "profile");
 
       profileCard.appendChild(
-        createElement("h4", "", "Profile " + (index + 1) + ": " + (profile.artist_name || "Unnamed artist"))
+        createElement(
+          "h4",
+          "",
+          "Profile " + (index + 1) + ": " + (profile.artist_name || "Unnamed artist")
+        )
       );
 
       addField(profileCard, "Artist ID", profile.artist_id);
@@ -526,30 +585,37 @@
 
     if (status === "pending_approval") {
       const approveButton = createElement("button", "primary", "Approve Account");
+
       approveButton.addEventListener("click", () =>
         updateArtistAccount(account.account_id, "approve")
       );
 
       const rejectButton = createElement("button", "danger", "Reject Account");
+
       rejectButton.addEventListener("click", () =>
         updateArtistAccount(account.account_id, "reject")
       );
 
       actions.append(approveButton, rejectButton);
+
     } else if (status === "active") {
       const suspendButton = createElement("button", "danger", "Suspend Account");
+
       suspendButton.addEventListener("click", () =>
         updateArtistAccount(account.account_id, "suspend")
       );
 
       actions.appendChild(suspendButton);
+
     } else if (status === "suspended") {
       const reactivateButton = createElement("button", "primary", "Reactivate Account");
+
       reactivateButton.addEventListener("click", () =>
         updateArtistAccount(account.account_id, "reactivate")
       );
 
       actions.appendChild(reactivateButton);
+
     } else if (status === "rejected") {
       actions.appendChild(
         createElement("p", "warning", "This account has been rejected. No account action is available.")
@@ -591,12 +657,105 @@
 
       alert(result.message || "Artist account updated.");
       await loadArtistAccounts();
+
     } catch (error) {
       alert(error.message);
     }
   }
 
-  // SUBMISSION MANAGEMENT
+  // =====================================================
+  // SUBMISSION AUDIO
+  // =====================================================
+
+  async function fetchSubmissionAudio(id) {
+    if (!connected) {
+      throw new Error("Connect to the API first.");
+    }
+
+    const response = await fetch(
+      getApiUrl() + "/api/admin/submissions/" + encodeURIComponent(id) + "/audio",
+      {
+        method: "GET",
+        headers: {
+          "Authorization": "Bearer " + adminKey
+        }
+      }
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || "Unable to retrieve submission audio.");
+    }
+
+    const blob = await response.blob();
+
+    if (!blob.size) {
+      throw new Error("The audio file is empty.");
+    }
+
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename="?([^";]+)"?/i);
+
+    return {
+      blob,
+      filename: match
+        ? match[1]
+        : null
+    };
+  }
+
+  async function loadSubmissionPlayer(id, title, button, playerContainer) {
+    if (!connected) {
+      alert("Connect to the API first.");
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Loading audio...";
+
+    try {
+      const result = await fetchSubmissionAudio(id);
+
+      const objectUrl = URL.createObjectURL(result.blob);
+      activeAudioUrls.add(objectUrl);
+
+      const audio = document.createElement("audio");
+      audio.controls = true;
+      audio.preload = "metadata";
+      audio.src = objectUrl;
+
+      audio.setAttribute(
+        "aria-label",
+        "Audio preview: " + (title || "submission")
+      );
+
+      playerContainer.replaceChildren();
+
+      const heading = createElement(
+        "div",
+        "success",
+        "Audio player ready: " + (title || "Submission")
+      );
+
+      const status = createElement(
+        "div",
+        "audio-status",
+        "Use the controls below to listen to the original uploaded MP3."
+      );
+
+      playerContainer.append(heading, audio, status);
+      playerContainer.hidden = false;
+
+      button.textContent = "Reload Audio Player";
+
+    } catch (error) {
+      button.textContent = "Load Audio Player";
+      alert(error.message);
+
+    } finally {
+      button.disabled = false;
+    }
+  }
 
   async function downloadSubmissionAudio(id, title) {
     if (!connected) {
@@ -605,38 +764,17 @@
     }
 
     try {
-      const response = await fetch(
-        getApiUrl() + "/api/admin/submissions/" + encodeURIComponent(id) + "/audio",
-        {
-          method: "GET",
-          headers: {
-            "Authorization": "Bearer " + adminKey
-          }
-        }
-      );
+      const result = await fetchSubmissionAudio(id);
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || "MP3 download failed.");
-      }
+      const filename = result.filename ||
+        (String(title || "submission").replace(/[^a-z0-9_-]/gi, "_") + ".mp3");
 
-      const blob = await response.blob();
-
-      if (!blob.size) {
-        throw new Error("The downloaded audio file is empty.");
-      }
-
-      const disposition = response.headers.get("Content-Disposition") || "";
-      const match = disposition.match(/filename="([^"]+)"/i);
-      const filename = match
-        ? match[1]
-        : (String(title || "submission").replace(/[^a-z0-9_-]/gi, "_") + ".mp3");
-
-      const objectUrl = URL.createObjectURL(blob);
+      const objectUrl = URL.createObjectURL(result.blob);
       const link = document.createElement("a");
 
       link.href = objectUrl;
       link.download = filename;
+
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -644,17 +782,27 @@
       setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
 
       alert("MP3 download started: " + filename);
+
     } catch (error) {
       alert(error.message);
     }
   }
 
+  // =====================================================
+  // SUBMISSION MANAGEMENT
+  // =====================================================
+
   async function loadSubmissions() {
     try {
       submissionsContainer.textContent = "Loading submissions...";
+
       const data = await apiRequest("/api/admin/submissions");
 
-      const submissions = Array.isArray(data.submissions) ? data.submissions : [];
+      const submissions = Array.isArray(data.submissions)
+        ? data.submissions
+        : [];
+
+      stopAudioPlayers();
 
       document.getElementById("submissionCount").textContent =
         submissions.length + " submissions returned.";
@@ -667,6 +815,7 @@
       }
 
       submissions.forEach(renderSubmission);
+
     } catch (error) {
       submissionsContainer.textContent = error.message;
       setStatus(error.message, "error");
@@ -675,7 +824,10 @@
 
   function renderSubmission(item) {
     const card = createElement("article", "submission");
-    card.appendChild(createElement("h3", "", item.song_title));
+
+    card.appendChild(
+      createElement("h3", "", item.song_title)
+    );
 
     addField(card, "Submission ID", item.id);
     addField(card, "Artist", item.artist_name);
@@ -686,7 +838,11 @@
     addField(card, "Submission status", item.submission_status);
     addField(card, "Audio status", item.audio_processing_status);
     addField(card, "Audio filename", item.audio_file_name);
-    addField(card, "Audio file size", item.audio_file_size ? item.audio_file_size + " bytes" : "Not provided");
+    addField(
+      card,
+      "Audio file size",
+      item.audio_file_size ? item.audio_file_size + " bytes" : "Not provided"
+    );
     addField(card, "Audio content type", item.audio_content_type);
     addField(card, "Rights clearance", item.clearance_status);
     addField(card, "Owns recording", item.owns_recording);
@@ -697,31 +853,87 @@
     addField(card, "Submitted", item.submitted_at);
 
     if (item.audio_file_size > 0 || item.audio_file_name) {
-      card.appendChild(createElement("p", "success", "An uploaded audio file is recorded for this submission."));
+      card.appendChild(
+        createElement(
+          "p",
+          "success",
+          "An uploaded audio file is recorded for this submission."
+        )
+      );
 
-      const downloadButton = createElement("button", "primary", "Download Original MP3");
+      // In-page audio player.
+      const playerContainer = createElement("div", "audio-player");
+      playerContainer.hidden = true;
+
+      const playerButton = createElement(
+        "button",
+        "secondary",
+        "Load Audio Player"
+      );
+
+      playerButton.addEventListener("click", () =>
+        loadSubmissionPlayer(
+          item.id,
+          item.song_title,
+          playerButton,
+          playerContainer
+        )
+      );
+
+      card.appendChild(playerButton);
+      card.appendChild(playerContainer);
+
+      // Original MP3 download remains available.
+      const downloadButton = createElement(
+        "button",
+        "primary",
+        "Download Original MP3"
+      );
+
       downloadButton.addEventListener("click", () =>
         downloadSubmissionAudio(item.id, item.song_title)
       );
+
       card.appendChild(downloadButton);
+
     } else {
-      card.appendChild(createElement("p", "warning", "No uploaded MP3 is recorded. This may be a direct-link submission."));
+      card.appendChild(
+        createElement(
+          "p",
+          "warning",
+          "No uploaded MP3 is recorded. This may be a direct-link submission."
+        )
+      );
     }
 
     if (item.audio_processing_status !== "ready") {
-      card.appendChild(createElement("p", "warning", "Audio processing is not complete."));
+      card.appendChild(
+        createElement("p", "warning", "Audio processing is not complete.")
+      );
     }
 
     if (item.clearance_status !== "approved") {
-      card.appendChild(createElement("p", "warning", "Rights clearance must be approved before submission approval."));
+      card.appendChild(
+        createElement(
+          "p",
+          "warning",
+          "Rights clearance must be approved before submission approval."
+        )
+      );
     }
 
     const notesLabel = createElement("label", "", "Verification notes");
     const notes = createElement("textarea");
+
     notes.placeholder = "Describe the documents and permissions reviewed.";
     notes.maxLength = 2000;
 
-    const evidenceLabel = createElement("label", "", "Verification evidence HTTPS URL");
+    const evidenceLabel = createElement(
+      "label",
+      "",
+      "Verification evidence HTTPS URL"
+    );
+
     const evidence = createElement("input");
     evidence.type = "url";
     evidence.placeholder = "https://...";
@@ -729,12 +941,22 @@
 
     card.append(notesLabel, notes, evidenceLabel, evidence);
 
-    const clearanceButton = createElement("button", "secondary", "Approve Rights Clearance");
+    const clearanceButton = createElement(
+      "button",
+      "secondary",
+      "Approve Rights Clearance"
+    );
+
     clearanceButton.addEventListener("click", () =>
       verifyClearance(item.id, "approved", notes.value, evidence.value)
     );
 
-    const revokeButton = createElement("button", "danger", "Revoke Clearance");
+    const revokeButton = createElement(
+      "button",
+      "danger",
+      "Revoke Clearance"
+    );
+
     revokeButton.addEventListener("click", () =>
       verifyClearance(item.id, "revoked", notes.value, evidence.value)
     );
@@ -743,23 +965,44 @@
 
     const reasonLabel = createElement("label", "", "Rejection reason");
     const reason = createElement("textarea");
+
     reason.placeholder = "Explain why this submission is rejected.";
     reason.maxLength = 2000;
 
-    const approveButton = createElement("button", "primary", "Approve Submission");
-    approveButton.addEventListener("click", () => approveSubmission(item.id));
+    const approveButton = createElement(
+      "button",
+      "primary",
+      "Approve Submission"
+    );
 
-    const rejectButton = createElement("button", "danger", "Reject Submission");
-    rejectButton.addEventListener("click", () => rejectSubmission(item.id, reason.value));
+    approveButton.addEventListener("click", () =>
+      approveSubmission(item.id)
+    );
+
+    const rejectButton = createElement(
+      "button",
+      "danger",
+      "Reject Submission"
+    );
+
+    rejectButton.addEventListener("click", () =>
+      rejectSubmission(item.id, reason.value)
+    );
 
     card.append(reasonLabel, reason, approveButton, rejectButton);
+
     submissionsContainer.appendChild(card);
   }
 
   async function verifyClearance(id, status, notes, evidence) {
     try {
-      if (!notes.trim()) throw new Error("Enter verification notes first.");
-      if (!confirm("Confirm rights clearance action: " + status + "?")) return;
+      if (!notes.trim()) {
+        throw new Error("Enter verification notes first.");
+      }
+
+      if (!confirm("Confirm rights clearance action: " + status + "?")) {
+        return;
+      }
 
       await apiRequest(
         "/api/admin/submissions/" + encodeURIComponent(id) + "/clearance",
@@ -775,22 +1018,33 @@
 
       alert("Rights clearance updated.");
       await loadSubmissions();
+
     } catch (error) {
       alert(error.message);
     }
   }
 
   async function approveSubmission(id) {
-    if (!confirm("Approve this submission and create an inactive track?")) return;
+    if (!confirm("Approve this submission and create an inactive track?")) {
+      return;
+    }
 
     try {
       const result = await apiRequest(
         "/api/admin/submissions/" + encodeURIComponent(id) + "/approve",
-        { method: "POST", body: "{}" }
+        {
+          method: "POST",
+          body: "{}"
+        }
       );
 
       alert(result.message || "Submission approved.");
-      await Promise.all([loadSubmissions(), loadTracks()]);
+
+      await Promise.all([
+        loadSubmissions(),
+        loadTracks()
+      ]);
+
     } catch (error) {
       alert(error.message);
     }
@@ -802,7 +1056,9 @@
       return;
     }
 
-    if (!confirm("Reject this submission?")) return;
+    if (!confirm("Reject this submission?")) {
+      return;
+    }
 
     try {
       const result = await apiRequest(
@@ -815,18 +1071,22 @@
 
       alert(result.message || "Submission rejected.");
       await loadSubmissions();
+
     } catch (error) {
       alert(error.message);
     }
   }
 
-  // TRACK LIBRARY
+  // =====================================================
+  // APPROVED TRACK LIBRARY
+  // =====================================================
 
   async function loadTracks() {
     try {
       tracksContainer.textContent = "Loading track library...";
 
       const params = new URLSearchParams();
+
       const search = document.getElementById("trackSearch").value.trim();
       const genre = document.getElementById("trackGenre").value.trim();
       const active = document.getElementById("trackStatus").value;
@@ -836,9 +1096,15 @@
       if (active !== "") params.set("active", active);
 
       const query = params.toString();
-      const path = "/api/admin/tracks" + (query ? "?" + query : "");
+
+      const path = "/api/admin/tracks" +
+        (query ? "?" + query : "");
+
       const data = await apiRequest(path);
-      const tracks = Array.isArray(data.tracks) ? data.tracks : [];
+
+      const tracks = Array.isArray(data.tracks)
+        ? data.tracks
+        : [];
 
       document.getElementById("trackCount").textContent =
         tracks.length + " tracks returned.";
@@ -851,6 +1117,7 @@
       }
 
       tracks.forEach(renderTrack);
+
     } catch (error) {
       tracksContainer.textContent = error.message;
       setStatus(error.message, "error");
@@ -858,8 +1125,14 @@
   }
 
   function renderTrack(item) {
-    const card = createElement("article", item.active ? "track active" : "track");
-    card.appendChild(createElement("h3", "", item.song_title));
+    const card = createElement(
+      "article",
+      item.active ? "track active" : "track"
+    );
+
+    card.appendChild(
+      createElement("h3", "", item.song_title)
+    );
 
     addField(card, "Track ID", item.id);
     addField(card, "Artist", item.artist_name);
@@ -880,7 +1153,13 @@
       item.audio_available === true;
 
     if (!eligible) {
-      card.appendChild(createElement("p", "warning", "This track does not currently meet all activation requirements."));
+      card.appendChild(
+        createElement(
+          "p",
+          "warning",
+          "This track does not currently meet all activation requirements."
+        )
+      );
     }
 
     const toggleButton = createElement(
@@ -890,6 +1169,7 @@
     );
 
     toggleButton.disabled = !item.active && !eligible;
+
     toggleButton.addEventListener("click", () =>
       setTrackActivation(item.id, !item.active)
     );
@@ -900,7 +1180,10 @@
 
   async function setTrackActivation(id, active) {
     const action = active ? "activate" : "deactivate";
-    if (!confirm("Are you sure you want to " + action + " this track?")) return;
+
+    if (!confirm("Are you sure you want to " + action + " this track?")) {
+      return;
+    }
 
     try {
       const result = await apiRequest(
@@ -913,19 +1196,33 @@
 
       alert(result.message || "Track status updated.");
       await loadTracks();
+
     } catch (error) {
       alert(error.message);
     }
   }
 
+  // =====================================================
   // BUTTON EVENTS
+  // =====================================================
 
-  document.getElementById("connectButton").addEventListener("click", connectAPI);
-  document.getElementById("disconnectButton").addEventListener("click", disconnectAPI);
-  document.getElementById("refreshAccounts").addEventListener("click", loadArtistAccounts);
-  document.getElementById("accountStatusFilter").addEventListener("change", loadArtistAccounts);
-  document.getElementById("refreshSubmissions").addEventListener("click", loadSubmissions);
-  document.getElementById("refreshTracks").addEventListener("click", loadTracks);
+  document.getElementById("connectButton")
+    .addEventListener("click", connectAPI);
+
+  document.getElementById("disconnectButton")
+    .addEventListener("click", disconnectAPI);
+
+  document.getElementById("refreshAccounts")
+    .addEventListener("click", loadArtistAccounts);
+
+  document.getElementById("accountStatusFilter")
+    .addEventListener("change", loadArtistAccounts);
+
+  document.getElementById("refreshSubmissions")
+    .addEventListener("click", loadSubmissions);
+
+  document.getElementById("refreshTracks")
+    .addEventListener("click", loadTracks);
 </script>
 
 </body>

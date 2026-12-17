@@ -8,103 +8,50 @@
   <title>Artist Dashboard | CHAOS FREQUENCY</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; padding: 24px 16px;
-      background: #09090D; color: #F4F4F5;
-      font-family: Arial, sans-serif;
-    }
-    .container { width: 100%; max-width: 760px; margin: 25px auto; }
-    header { text-align: center; margin-bottom: 28px; }
-    .signal { color: #39D353; font-size: 11px; font-weight: bold; letter-spacing: 4px; }
-    h1 { margin: 15px 0 8px; font-size: 29px; }
-    h1 span { color: #39D353; }
-    .subtitle { color: #A5A5B0; font-size: 13px; line-height: 1.6; }
-    .card {
-      margin-bottom: 18px; padding: 23px;
-      border: 1px solid #292934; border-radius: 15px;
-      background: linear-gradient(145deg, #171720, #0D0D13);
-    }
-    .card h2 { margin: 0 0 18px; color: #39D353; font-size: 17px; }
-    .account-email { overflow-wrap: anywhere; color: #FFFFFF; font-size: 15px; }
-    .status {
-      display: inline-block; margin-top: 12px; padding: 7px 12px;
-      border: 1px solid #39D353; border-radius: 20px;
-      color: #A9F4B5; background: rgba(57,211,83,.08);
-      font-size: 12px; font-weight: bold;
-    }
-    .profile {
-      margin-top: 14px; padding: 17px; border: 1px solid #353541;
-      border-radius: 11px; background: #09090D;
-    }
-    .profile h3 { margin: 0 0 12px; color: #FFFFFF; font-size: 17px; }
-    .profile p {
-      margin: 8px 0; color: #B9B9C3; font-size: 13px;
-      line-height: 1.6; overflow-wrap: anywhere;
-    }
-    .profile-image {
-      display: block; width: 90px; height: 90px; margin-bottom: 14px;
-      border: 1px solid #8529CF; border-radius: 50%; object-fit: cover;
-    }
-    .photo-area {
-      margin: 18px 0 24px; padding: 17px;
-      border: 1px solid #393944; border-radius: 11px; background: #09090D;
-    }
-    .photo-preview {
-      display: none; width: 140px; height: 140px; margin: 12px auto 16px;
-      border: 2px solid #8529CF; border-radius: 50%;
-      object-fit: cover; background: #171720;
-    }
-    .photo-placeholder {
-      display: flex; width: 140px; height: 140px; margin: 12px auto 16px;
-      align-items: center; justify-content: center;
-      border: 1px dashed #555562; border-radius: 50%;
-      color: #858591; background: #171720; text-align: center;
-      font-size: 12px; line-height: 1.5;
-    }
-    .empty { color: #A5A5B0; font-size: 13px; line-height: 1.6; }
-    .message {
-      display: none; margin-bottom: 18px; padding: 14px;
-      border-radius: 9px; font-size: 13px; line-height: 1.6;
-      overflow-wrap: anywhere;
-    }
-    .error {
-      display: block; color: #FFAAAA; border: 1px solid #F04444;
-      background: rgba(240,68,68,.08);
-    }
-    .success {
-      display: block; color: #A9F4B5; border: 1px solid #39D353;
-      background: rgba(57,211,83,.08);
-    }
-    label {
-      display: block; margin: 15px 0 7px;
-      color: #C6C6CE; font-size: 13px; font-weight: bold;
-    }
-    input, textarea, select {
-      display: block; width: 100%; padding: 13px;
-      border: 1px solid #393944; border-radius: 9px; outline: none;
-      background: #09090D; color: #FFFFFF;
-      font-family: Arial, sans-serif; font-size: 14px;
-    }
-    input:focus, textarea:focus, select:focus { border-color: #39D353; }
-    textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
-    .hint { margin: 6px 0 0; color: #858591; font-size: 11px; line-height: 1.5; }
-    button {
-      width: 100%; margin-top: 18px; padding: 15px;
-      border: none; border-radius: 30px; background: #8529CF;
-      color: white; font-size: 14px; font-weight: bold; cursor: pointer;
-    }
-    button:disabled { opacity: .55; cursor: not-allowed; }
-    .secondary-button { background: #292934; border: 1px solid #454552; }
-    .danger-button { background: #401B24; border: 1px solid #F04444; }
-    .submission-button {
-      background: #39D353; color: #09090D;
-      font-weight: 900; letter-spacing: 1px;
-    }
-    .links { margin-top: 22px; text-align: center; font-size: 13px; line-height: 2.2; }
-    a { color: #39D353; text-decoration: none; }
-    footer { margin-top: 30px; color: #777783; text-align: center; font-size: 11px; line-height: 1.8; }
-    footer strong { color: #8529CF; }
-    .file-input { display: none; }
+    body { margin:0; min-height:100vh; padding:24px 16px; background:#09090D; color:#F4F4F5; font-family:Arial,sans-serif; }
+    .container { width:100%; max-width:760px; margin:25px auto; }
+    header { text-align:center; margin-bottom:28px; }
+    .signal { color:#39D353; font-size:11px; font-weight:bold; letter-spacing:4px; }
+    h1 { margin:15px 0 8px; font-size:29px; }
+    h1 span { color:#39D353; }
+    .subtitle { color:#A5A5B0; font-size:13px; line-height:1.6; }
+    .card { margin-bottom:18px; padding:23px; border:1px solid #292934; border-radius:15px; background:linear-gradient(145deg,#171720,#0D0D13); }
+    .card h2 { margin:0 0 18px; color:#39D353; font-size:17px; }
+    .account-email { overflow-wrap:anywhere; color:#FFFFFF; font-size:15px; }
+    .status { display:inline-block; margin-top:12px; padding:7px 12px; border:1px solid #39D353; border-radius:20px; color:#A9F4B5; background:rgba(57,211,83,.08); font-size:12px; font-weight:bold; }
+    .profile { margin-top:14px; padding:17px; border:1px solid #353541; border-radius:11px; background:#09090D; }
+    .profile h3 { margin:0 0 12px; color:#FFFFFF; font-size:17px; }
+    .profile p { margin:8px 0; color:#B9B9C3; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+    .profile-image { display:block; width:90px; height:90px; margin-bottom:14px; border:1px solid #8529CF; border-radius:50%; object-fit:cover; }
+    .photo-area { margin:18px 0 24px; padding:17px; border:1px solid #393944; border-radius:11px; background:#09090D; }
+    .photo-preview { display:none; width:140px; height:140px; margin:12px auto 16px; border:2px solid #8529CF; border-radius:50%; object-fit:cover; background:#171720; }
+    .photo-placeholder { display:flex; width:140px; height:140px; margin:12px auto 16px; align-items:center; justify-content:center; border:1px dashed #555562; border-radius:50%; color:#858591; background:#171720; text-align:center; font-size:12px; line-height:1.5; }
+    .empty { color:#A5A5B0; font-size:13px; line-height:1.6; }
+    .message { display:none; margin-bottom:18px; padding:14px; border-radius:9px; font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+    .error { display:block; color:#FFAAAA; border:1px solid #F04444; background:rgba(240,68,68,.08); }
+    .success { display:block; color:#A9F4B5; border:1px solid #39D353; background:rgba(57,211,83,.08); }
+    label { display:block; margin:15px 0 7px; color:#C6C6CE; font-size:13px; font-weight:bold; }
+    input,textarea,select { display:block; width:100%; padding:13px; border:1px solid #393944; border-radius:9px; outline:none; background:#09090D; color:#FFFFFF; font-family:Arial,sans-serif; font-size:14px; }
+    input:focus,textarea:focus,select:focus { border-color:#39D353; }
+    textarea { min-height:110px; resize:vertical; line-height:1.5; }
+    .hint { margin:6px 0 0; color:#858591; font-size:11px; line-height:1.5; }
+    button { width:100%; margin-top:18px; padding:15px; border:none; border-radius:30px; background:#8529CF; color:white; font-size:14px; font-weight:bold; cursor:pointer; }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .secondary-button { background:#292934; border:1px solid #454552; }
+    .danger-button { background:#401B24; border:1px solid #F04444; }
+    .submission-button { background:#39D353; color:#09090D; font-weight:900; letter-spacing:1px; }
+    .links { margin-top:22px; text-align:center; font-size:13px; line-height:2.2; }
+    a { color:#39D353; text-decoration:none; }
+    footer { margin-top:30px; color:#777783; text-align:center; font-size:11px; line-height:1.8; }
+    footer strong { color:#8529CF; }
+    .file-input { display:none; }
+    .history-item { margin-top:13px; padding:16px; border:1px solid #353541; border-radius:11px; background:#09090D; }
+    .history-item h3 { margin:0 0 10px; color:#FFFFFF; font-size:15px; overflow-wrap:anywhere; }
+    .history-item p { margin:7px 0; color:#B9B9C3; font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+    .history-status { display:inline-block; margin:3px 5px 3px 0; padding:5px 9px; border:1px solid #555562; border-radius:15px; color:#D5D5DD; font-size:10px; font-weight:bold; text-transform:uppercase; }
+    .history-status.pending { border-color:#8529CF; color:#D9B5F5; }
+    .history-status.approved,.history-status.ready,.history-status.cleared { border-color:#39D353; color:#A9F4B5; }
+    .history-status.rejected,.history-status.failed { border-color:#F04444; color:#FFAAAA; }
   </style>
 </head>
 <body>
@@ -187,6 +134,15 @@ Spotify: https://..."></textarea>
     </button>
   </section>
 
+  <section class="card" id="submissionHistoryCard" hidden>
+    <h2>My Music Submissions</h2>
+    <p class="empty">Track the review and clearance status of music submitted through this artist profile.</p>
+    <button id="refreshHistoryButton" class="secondary-button" type="button">REFRESH SUBMISSIONS</button>
+    <div id="submissionHistory" aria-live="polite">
+      <p class="empty">Select an artist profile to view submissions.</p>
+    </div>
+  </section>
+
   <section class="card">
     <h2>Artist Account Management</h2>
     <p class="empty">
@@ -225,6 +181,9 @@ Spotify: https://..."></textarea>
   const profileSelector = document.getElementById("profileSelector");
   const submissionCard = document.getElementById("submissionCard");
   const submitMusicButton = document.getElementById("submitMusicButton");
+  const submissionHistoryCard = document.getElementById("submissionHistoryCard");
+  const submissionHistory = document.getElementById("submissionHistory");
+  const refreshHistoryButton = document.getElementById("refreshHistoryButton");
 
   const photoFile = document.getElementById("photoFile");
   const photoPreview = document.getElementById("photoPreview");
@@ -247,6 +206,7 @@ Spotify: https://..."></textarea>
   let selectedArtistId = null;
   let selectedPhotoFile = null;
   let previewObjectUrl = null;
+  let historyRequestId = 0;
 
   function showMessage(text, type) {
     message.className = `message ${type}`;
@@ -372,7 +332,93 @@ Spotify: https://..."></textarea>
     selectedArtistId = profile.artist_id;
     populateEditor(profile);
     submissionCard.hidden = false;
+    submissionHistoryCard.hidden = false;
     clearMessage();
+    loadSubmissionHistory(profile.artist_id);
+  }
+
+  function formatStatus(value) {
+    if (!value) return "Not available";
+    return String(value).replace(/[_-]+/g, " ");
+  }
+
+  function addHistoryStatus(parent, value) {
+    const status = String(value || "unknown").toLowerCase();
+    const badge = document.createElement("span");
+    badge.className = "history-status";
+
+    if (status.includes("pending")) badge.classList.add("pending");
+    if (["approved", "ready", "cleared"].includes(status)) badge.classList.add(status);
+    if (["rejected", "failed"].includes(status)) badge.classList.add(status);
+
+    badge.textContent = formatStatus(status);
+    parent.appendChild(badge);
+  }
+
+  async function loadSubmissionHistory(artistId) {
+    const requestedArtistId = String(artistId);
+    const requestId = ++historyRequestId;
+
+    submissionHistory.replaceChildren();
+    addText(submissionHistory, "p", "Loading your submissions...").className = "empty";
+    refreshHistoryButton.disabled = true;
+
+    try {
+      const response = await fetch(
+        `https://chaos-frequency-production.up.railway.app/api/submissions/artist/${encodeURIComponent(requestedArtistId)}`,
+        {
+          method: "GET",
+          headers: { "Authorization": `Bearer ${sessionToken}` }
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.status === 401 || response.status === 403) {
+        clearSession();
+        return;
+      }
+      if (!response.ok) throw new Error(data.error || "Unable to load submission history.");
+
+      if (requestId !== historyRequestId || String(selectedArtistId) !== requestedArtistId) return;
+
+      submissionHistory.replaceChildren();
+      const submissions = Array.isArray(data.submissions) ? data.submissions : [];
+
+      if (!submissions.length) {
+        addText(submissionHistory, "p", "No music submissions have been recorded for this artist profile yet.").className = "empty";
+        return;
+      }
+
+      submissions.forEach((submission) => {
+        const item = document.createElement("article");
+        item.className = "history-item";
+        addText(item, "h3", submission.song_title || "Untitled submission");
+        addText(item, "p", `Genre: ${submission.genre || "Not provided"}`);
+        addHistoryStatus(item, submission.submission_status);
+        addHistoryStatus(item, submission.audio_processing_status);
+        addHistoryStatus(item, submission.clearance_status);
+
+        if (submission.rejection_reason) {
+          const reason = document.createElement("p");
+          reason.textContent = `Review note: ${submission.rejection_reason}`;
+          item.appendChild(reason);
+        }
+        submissionHistory.appendChild(item);
+      });
+    } catch (error) {
+      if (requestId !== historyRequestId || String(selectedArtistId) !== requestedArtistId) return;
+      submissionHistory.replaceChildren();
+      addText(
+        submissionHistory,
+        "p",
+        error.message === "Failed to fetch"
+          ? "Unable to reach the submission service. Please try again."
+          : error.message
+      ).className = "empty";
+    } finally {
+      if (requestId === historyRequestId) refreshHistoryButton.disabled = false;
+    }
   }
 
   function renderProfileSelector(profiles) {
@@ -423,6 +469,7 @@ Spotify: https://..."></textarea>
         renderProfileSelector(artistProfiles);
       } else {
         submissionCard.hidden = true;
+        submissionHistoryCard.hidden = true;
         profileForm.hidden = true;
         document.getElementById("profileSelectorArea").hidden = true;
         document.getElementById("editorCard").hidden = true;
@@ -448,6 +495,10 @@ Spotify: https://..."></textarea>
 
   profileSelector.addEventListener("change", () => {
     selectProfile(profileSelector.value);
+  });
+
+  refreshHistoryButton.addEventListener("click", () => {
+    if (selectedArtistId) loadSubmissionHistory(selectedArtistId);
   });
 
   choosePhotoButton.addEventListener("click", () => {

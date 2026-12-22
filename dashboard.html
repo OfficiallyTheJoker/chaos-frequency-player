@@ -52,6 +52,120 @@
     .history-status.pending { border-color:#8529CF; color:#D9B5F5; }
     .history-status.approved,.history-status.ready,.history-status.cleared { border-color:#39D353; color:#A9F4B5; }
     .history-status.rejected,.history-status.failed { border-color:#F04444; color:#FFAAAA; }
+
+    .authorization-panel {
+      margin-top:15px;
+      padding:15px;
+      border:1px solid #8529CF;
+      border-radius:10px;
+      background:#15101D;
+    }
+
+    .authorization-panel h4 {
+      margin:0 0 9px;
+      color:#D9B5F5;
+      font-size:14px;
+    }
+
+    .authorization-panel p {
+      color:#C5C1CE;
+      font-size:12px;
+      line-height:1.6;
+    }
+
+    .authorization-agreement {
+      margin-top:13px;
+      padding:13px;
+      border:1px solid #393944;
+      border-radius:9px;
+      background:#101018;
+    }
+
+    .authorization-agreement summary {
+      color:#39D353;
+      font-size:12px;
+      font-weight:bold;
+      line-height:1.6;
+      cursor:pointer;
+    }
+
+    .agreement-text {
+      margin-top:12px;
+      color:#C5C5CF;
+      font-size:12px;
+      line-height:1.7;
+    }
+
+    .agreement-text h5 {
+      margin:17px 0 5px;
+      color:#F4F4F5;
+      font-size:12px;
+    }
+
+    .agreement-text p { margin:7px 0; }
+    .agreement-text ul { padding-left:20px; }
+    .agreement-text li { margin:5px 0; }
+
+    .agreement-meta {
+      margin:10px 0;
+      color:#92929E;
+      font-size:11px;
+      line-height:1.6;
+    }
+
+    .authorization-consent {
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      margin:16px 0 8px;
+      color:#D5D5DC;
+      font-size:12px;
+      font-weight:normal;
+      line-height:1.6;
+    }
+
+    .authorization-consent input {
+      width:18px;
+      height:18px;
+      flex-shrink:0;
+      margin:1px 0 0;
+      accent-color:#39D353;
+    }
+
+    .authorization-button {
+      background:#39D353;
+      color:#09090D;
+      font-weight:900;
+    }
+
+    .authorization-button:disabled {
+      opacity:.45;
+      cursor:not-allowed;
+    }
+
+    .authorized-notice {
+      margin-top:13px;
+      padding:12px;
+      border:1px solid #39D353;
+      border-radius:9px;
+      color:#A9F4B5;
+      background:rgba(57,211,83,.07);
+      font-size:12px;
+      line-height:1.6;
+    }
+
+    .warning-notice {
+      margin-top:12px;
+      padding:12px;
+      border:1px solid #8529CF;
+      border-radius:9px;
+      color:#D9B5F5;
+      background:rgba(133,41,207,.08);
+      font-size:12px;
+      line-height:1.6;
+    }
+
+    [hidden] { display:none !important; }
   </style>
 </head>
 <body>
@@ -168,11 +282,256 @@ Spotify: https://..."></textarea>
   </footer>
 </main>
 
+<!-- Exact agreement text used by the public submission page. -->
+<template id="broadcastAgreementTemplate">
+  <div class="agreement-meta">
+    Agreement version: CF-ABA-2026-12-22-v1<br>
+    Effective version date: December 22, 2026
+  </div>
+
+  <details class="authorization-agreement">
+    <summary>READ THE COMPLETE BROADCAST AUTHORIZATION AGREEMENT</summary>
+    <div class="agreement-text">
+      <p>
+        This Artist Broadcast Authorization Agreement
+        ("Agreement") is between the individual or entity
+        submitting the music ("Artist") and CHAOS FREQUENCY,
+        founded by OfficiallyTheJoker ("Station").
+      </p>
+
+      <p>
+        By affirmatively accepting this Agreement, Artist
+        agrees to the following terms for each track submitted
+        with that acceptance.
+      </p>
+
+      <h5>1. Authorization and License</h5>
+      <p>
+        Artist grants Station a non-exclusive, worldwide,
+        royalty-free license to use the submitted track for
+        the limited purposes described in this Agreement,
+        subject to Artist having the legal authority to grant
+        those rights.
+      </p>
+      <p>The authorization includes permission to:</p>
+      <ul>
+        <li>Broadcast and publicly perform the track through
+          Station's internet radio stream and associated
+          authorized listening services.</li>
+        <li>Store, host, reproduce, encode, transcode, format,
+          cache and technically process the track as reasonably
+          necessary to prepare, operate and deliver the broadcast.</li>
+        <li>Deliver the track to Station's authorized streaming,
+          hosting, automation and technical service providers
+          solely for Station's operation.</li>
+        <li>Identify and promote the track using its title,
+          Artist name, supplied artwork and supplied
+          biographical information.</li>
+        <li>Use reasonable short excerpts of the track in
+          non-commercial Station promotional material
+          identifying or promoting the track or Station.</li>
+      </ul>
+      <p>
+        This is a limited license for Station-related
+        broadcasting, operation and promotion. It is not
+        a transfer of ownership.
+      </p>
+
+      <h5>2. Ownership and Artist Rights</h5>
+      <p>
+        Artist retains ownership of all copyrights and other
+        intellectual property rights Artist owns in the
+        submitted music, subject to any rights belonging
+        to collaborators, labels, publishers, producers,
+        performers or other third parties.
+      </p>
+      <p>
+        Station does not acquire ownership of the recording,
+        composition, lyrics, artwork or Artist identity
+        through this Agreement.
+      </p>
+
+      <h5>3. Artist Representations and Warranties</h5>
+      <p>Artist represents and warrants that:</p>
+      <ul>
+        <li>Artist is at least 18 years old or has the
+          authorization of a parent or legal guardian
+          where legally permitted and required.</li>
+        <li>Artist owns or has obtained all permissions
+          necessary to grant the license in this Agreement.</li>
+        <li>The submission does not knowingly infringe
+          another person's copyright, trademark, publicity
+          rights, privacy rights or other legal rights.</li>
+        <li>All necessary permissions from co-writers,
+          producers, performers, labels, publishers,
+          sample owners and other rights holders have
+          been obtained where applicable.</li>
+        <li>Artist has disclosed material third-party
+          content and will provide supporting evidence
+          when reasonably requested.</li>
+        <li>Artist will promptly notify Station if any
+          representation or authorization becomes
+          inaccurate or is withdrawn.</li>
+      </ul>
+
+      <h5>4. AI-Assisted and Third-Party Material</h5>
+      <p>
+        AI-assisted, AI-generated and hybrid human/AI
+        music may be submitted, provided Artist has the
+        necessary rights and permissions to authorize
+        the uses described in this Agreement.
+      </p>
+      <p>
+        Artist is responsible for reviewing the terms
+        applicable to any AI music platform, sample library,
+        beat marketplace, recording service or other
+        third-party tool used to create the track.
+      </p>
+      <p>
+        This Agreement does not create copyright ownership
+        where none exists, override third-party licensing
+        restrictions, or authorize material that Artist
+        does not have the right to license.
+      </p>
+
+      <h5>5. No Guarantee of Broadcast or Payment</h5>
+      <p>
+        Submission does not guarantee acceptance,
+        approval, playlist placement, broadcast frequency,
+        audience size, promotion or continued availability.
+      </p>
+      <p>
+        Unless the parties agree otherwise in a separate
+        written agreement, this authorization is royalty-free
+        and Station does not owe Artist a payment, royalty,
+        fee or share of revenue under this Agreement.
+      </p>
+      <p>
+        This provision does not waive any non-waivable
+        statutory rights or payment obligations that
+        may apply under applicable law.
+      </p>
+
+      <h5>6. Station Responsibilities and Limitations</h5>
+      <p>
+        Station may review, reject, suspend, remove or
+        discontinue a track at its discretion, including
+        where there is a rights concern, technical issue,
+        policy concern or operational reason.
+      </p>
+      <p>
+        Station will not knowingly authorize unrelated
+        third parties to commercially exploit the submitted
+        track under this Agreement. Technical service
+        providers may process the track only as reasonably
+        necessary to operate Station.
+      </p>
+
+      <h5>7. Withdrawal and Removal</h5>
+      <p>
+        Artist may request withdrawal of a track or
+        termination of this authorization by contacting
+        Station through its published contact method.
+      </p>
+      <p>
+        After receiving a valid request, Station will
+        stop scheduling new broadcasts of the track and
+        make reasonable efforts to remove it from active
+        broadcast systems and controlled hosting locations
+        within a reasonable operational period.
+      </p>
+      <p>
+        Removal may not immediately eliminate copies
+        held in backups, temporary caches, technical
+        logs or third-party systems outside Station's
+        reasonable control. Such copies will not be
+        intentionally used for new broadcasts after
+        withdrawal, except where retention is required
+        by law or reasonably necessary for security,
+        dispute resolution or recordkeeping.
+      </p>
+
+      <h5>8. Claims and Rights Disputes</h5>
+      <p>
+        Artist agrees to notify Station promptly of any
+        ownership dispute, licensing restriction, claim
+        or other matter that could affect the authorization
+        granted here.
+      </p>
+      <p>
+        Station may temporarily suspend or remove a track
+        while a credible rights concern is reviewed.
+      </p>
+
+      <h5>9. No Partnership or Employment</h5>
+      <p>
+        This Agreement does not create a partnership,
+        joint venture, employment relationship,
+        management relationship, recording contract
+        or exclusive artist representation arrangement.
+      </p>
+
+      <h5>10. Duration and Termination</h5>
+      <p>
+        This Agreement becomes effective when Artist
+        affirmatively accepts it during submission.
+        The license continues while the track is
+        authorized for Station use, unless withdrawn
+        or terminated under this Agreement.
+      </p>
+      <p>
+        Termination does not invalidate lawful uses
+        made before termination. Provisions concerning
+        ownership, prior use, representations, disputes
+        and necessary recordkeeping survive to the
+        extent required by their nature or applicable law.
+      </p>
+
+      <h5>11. General Terms</h5>
+      <p>
+        This Agreement applies to the specific track
+        submitted with the acceptance. A separate
+        acceptance is required for a later submission
+        if the applicable agreement version changes.
+      </p>
+      <p>
+        Any amendment to this Agreement must be presented
+        to Artist for acceptance where required. If a
+        provision is found unenforceable, the remaining
+        provisions continue to the extent permitted by law.
+      </p>
+      <p>
+        Applicable law and any dispute procedures will
+        be determined by applicable law and any valid
+        agreement between the parties. Nothing here
+        removes rights that cannot legally be waived.
+      </p>
+
+      <h5>12. Electronic Acceptance</h5>
+      <p>
+        By checking the acceptance box and submitting
+        the form, Artist confirms that Artist has read
+        and agrees to this Agreement, intends to grant
+        the authorization described above, and consents
+        to electronic recording of that acceptance.
+      </p>
+      <p>
+        Station may retain the agreement version,
+        acceptance timestamp, submission reference
+        and associated account information as evidence
+        of acceptance.
+      </p>
+    </div>
+  </details>
+</template>
+
 <script>
   const API_URL = "https://chaos-frequency-production.up.railway.app/api/artist-auth";
+  const SUBMISSIONS_API_URL = "https://chaos-frequency-production.up.railway.app/api/submissions";
   const PUBLIC_API_URL = "https://chaos-frequency-production.up.railway.app/api/public";
   const TOKEN_KEY = "cf_artist_token";
   const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
+  const AGREEMENT_VERSION = "CF-ABA-2026-12-22-v1";
 
   const message = document.getElementById("message");
   const logoutButton = document.getElementById("logoutButton");
@@ -355,6 +714,143 @@ Spotify: https://..."></textarea>
     parent.appendChild(badge);
   }
 
+  function isCurrentlyAuthorized(submission) {
+    return (
+      submission.broadcast_authorization_accepted === true &&
+      submission.broadcast_authorization_version === AGREEMENT_VERSION &&
+      Boolean(submission.broadcast_authorization_accepted_at)
+    );
+  }
+
+  function renderExistingTrackAuthorization(item, submission, artistId) {
+    if (!submission.has_track) {
+      return;
+    }
+
+    if (isCurrentlyAuthorized(submission)) {
+      const notice = document.createElement("div");
+      notice.className = "authorized-notice";
+      notice.textContent =
+        "Broadcast authorization recorded for this track under agreement " +
+        AGREEMENT_VERSION +
+        ". Acceptance does not itself determine broadcast approval.";
+      item.appendChild(notice);
+      return;
+    }
+
+    const panel = document.createElement("section");
+    panel.className = "authorization-panel";
+
+    addText(panel, "h4", "ACTION REQUIRED: BROADCAST AUTHORIZATION");
+
+    addText(
+      panel,
+      "p",
+      "This track has no recorded acceptance of the current Artist Broadcast Authorization Agreement. If you control the necessary rights, review the agreement below and authorize this specific track. No new audio upload is required."
+    );
+
+    const agreementFragment = document
+      .getElementById("broadcastAgreementTemplate")
+      .content.cloneNode(true);
+
+    panel.appendChild(agreementFragment);
+
+    const consentLabel = document.createElement("label");
+    consentLabel.className = "authorization-consent";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.required = true;
+
+    const consentText = document.createElement("span");
+    consentText.textContent =
+      "I have read and agree to the CHAOS FREQUENCY Artist Broadcast Authorization Agreement, version " +
+      AGREEMENT_VERSION +
+      ". I confirm that I have the authority to grant the permissions described in it for this specific existing track. I consent to electronic recording of my acceptance.";
+
+    consentLabel.appendChild(checkbox);
+    consentLabel.appendChild(consentText);
+    panel.appendChild(consentLabel);
+
+    const authorizeButton = document.createElement("button");
+    authorizeButton.type = "button";
+    authorizeButton.className = "authorization-button";
+    authorizeButton.textContent = "AUTHORIZE THIS EXISTING TRACK";
+    authorizeButton.disabled = true;
+
+    checkbox.addEventListener("change", () => {
+      authorizeButton.disabled = !checkbox.checked;
+    });
+
+    authorizeButton.addEventListener("click", async () => {
+      if (!checkbox.checked) {
+        showMessage("Please confirm acceptance of the agreement first.", "error");
+        return;
+      }
+
+      const confirmed = window.confirm(
+        `You are authorizing "${submission.song_title}" for CHAOS FREQUENCY under agreement ${AGREEMENT_VERSION}.\n\nThis records permission for this track only. It does not automatically approve or activate the track.\n\nContinue?`
+      );
+
+      if (!confirmed) return;
+
+      authorizeButton.disabled = true;
+      checkbox.disabled = true;
+      authorizeButton.textContent = "RECORDING AUTHORIZATION...";
+
+      try {
+        const response = await fetch(
+          `${SUBMISSIONS_API_URL}/artist/${encodeURIComponent(artistId)}/${encodeURIComponent(submission.submission_id)}/authorize`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${sessionToken}`
+            },
+            body: JSON.stringify({
+              authorizationAccepted: true,
+              authorizationAgreementVersion: AGREEMENT_VERSION
+            })
+          }
+        );
+
+        const data = await response.json();
+
+        if (response.status === 401 || response.status === 403) {
+          clearSession();
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(data.error || "Unable to record track authorization.");
+        }
+
+        showMessage(
+          `Authorization recorded for "${submission.song_title}". The track has not been automatically activated or approved.`,
+          "success"
+        );
+
+        await loadSubmissionHistory(artistId);
+
+      } catch (error) {
+        checkbox.disabled = false;
+        authorizeButton.disabled = !checkbox.checked;
+        authorizeButton.textContent = "AUTHORIZE THIS EXISTING TRACK";
+        showMessage(error.message, "error");
+      }
+    });
+
+    panel.appendChild(authorizeButton);
+
+    const warning = document.createElement("div");
+    warning.className = "warning-notice";
+    warning.textContent =
+      "Only accept if you have the legal authority to grant these permissions. If third-party rights, samples, beats, collaborators or platform restrictions are involved, make sure they are properly cleared before accepting.";
+    panel.appendChild(warning);
+
+    item.appendChild(panel);
+  }
+
   async function loadSubmissionHistory(artistId) {
     const requestedArtistId = String(artistId);
     const requestId = ++historyRequestId;
@@ -365,7 +861,7 @@ Spotify: https://..."></textarea>
 
     try {
       const response = await fetch(
-        `https://chaos-frequency-production.up.railway.app/api/submissions/artist/${encodeURIComponent(requestedArtistId)}`,
+        `${SUBMISSIONS_API_URL}/artist/${encodeURIComponent(requestedArtistId)}`,
         {
           method: "GET",
           headers: { "Authorization": `Bearer ${sessionToken}` }
@@ -393,8 +889,11 @@ Spotify: https://..."></textarea>
       submissions.forEach((submission) => {
         const item = document.createElement("article");
         item.className = "history-item";
+
         addText(item, "h3", submission.song_title || "Untitled submission");
+        addText(item, "p", `Submission reference: ${submission.submission_id}`);
         addText(item, "p", `Genre: ${submission.genre || "Not provided"}`);
+
         addHistoryStatus(item, submission.submission_status);
         addHistoryStatus(item, submission.audio_processing_status);
         addHistoryStatus(item, submission.clearance_status);
@@ -404,10 +903,14 @@ Spotify: https://..."></textarea>
           reason.textContent = `Review note: ${submission.rejection_reason}`;
           item.appendChild(reason);
         }
+
+        renderExistingTrackAuthorization(item, submission, requestedArtistId);
+
         submissionHistory.appendChild(item);
       });
     } catch (error) {
       if (requestId !== historyRequestId || String(selectedArtistId) !== requestedArtistId) return;
+
       submissionHistory.replaceChildren();
       addText(
         submissionHistory,

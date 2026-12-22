@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#09090D">
+  <meta name="description" content="Submit independent music for broadcast consideration on CHAOS FREQUENCY.">
   <title>Artist Submissions | CHAOS FREQUENCY</title>
 
   <style>
@@ -194,17 +195,11 @@
       margin: 18px 0 5px;
     }
 
-    .agreement-text p {
-      margin: 7px 0;
-    }
+    .agreement-text p { margin: 7px 0; }
 
-    .agreement-text ul {
-      padding-left: 20px;
-    }
+    .agreement-text ul { padding-left: 20px; }
 
-    .agreement-text li {
-      margin: 5px 0;
-    }
+    .agreement-text li { margin: 5px 0; }
 
     .consent {
       display: flex;
@@ -411,7 +406,7 @@
         </h3>
 
         <div class="agreement-meta">
-          Agreement version: CF-ABA-1.0<br>
+          Agreement version: CF-ABA-2026-12-22-v1<br>
           Effective version date: December 22, 2026
         </div>
 
@@ -711,7 +706,7 @@
         type="hidden"
         id="authorizationAgreementVersion"
         name="authorizationAgreementVersion"
-        value="CF-ABA-1.0"
+        value="CF-ABA-2026-12-22-v1"
       >
 
       <label class="consent">
@@ -724,10 +719,10 @@
         >
         <span>
           I have read and agree to the CHAOS FREQUENCY Artist
-          Broadcast Authorization Agreement, version CF-ABA-1.0.
-          I confirm that I have the authority to grant the
-          permissions described in it for this track. I consent
-          to electronic recording of my acceptance. *
+          Broadcast Authorization Agreement, version
+          CF-ABA-2026-12-22-v1. I confirm that I have the authority
+          to grant the permissions described in it for this track.
+          I consent to electronic recording of my acceptance. *
         </span>
       </label>
 
@@ -746,7 +741,7 @@
         </span>
       </label>
 
-      <button id="submitButton" type="submit">
+      <button id="submitButton" type="submit" disabled>
         SUBMIT MUSIC FOR REVIEW
       </button>
 
@@ -771,7 +766,7 @@
       "https://chaos-frequency-production.up.railway.app/api";
 
     const TOKEN_KEY = "cf_artist_token";
-    const AGREEMENT_VERSION = "CF-ABA-1.0";
+    const AGREEMENT_VERSION = "CF-ABA-2026-12-22-v1";
 
     const form = document.getElementById("submissionForm");
     const button = document.getElementById("submitButton");
@@ -955,7 +950,7 @@
 
       if (!authorizationAccepted) {
         showMessage(
-          "You must read and accept the Artist Broadcast Authorization Agreement before submitting.",
+          "You must accept the Artist Broadcast Authorization Agreement before submitting.",
           "error"
         );
         document.getElementById("authorizationAccepted").focus();

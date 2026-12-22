@@ -303,6 +303,75 @@
       line-height: 1.6;
     }
 
+    /* BROADCAST AUTHORIZATION */
+
+    .authorization-panel {
+      padding: 14px;
+      margin: 14px 0;
+      border: 2px solid var(--red);
+      border-radius: 8px;
+      background: #241313;
+    }
+
+    .authorization-panel.authorized {
+      border-color: var(--green);
+      background: #102015;
+    }
+
+    .authorization-panel.outdated,
+    .authorization-panel.incomplete {
+      border-color: var(--yellow);
+      background: #211D11;
+    }
+
+    .authorization-heading {
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .authorization-panel.not-authorized .authorization-heading {
+      color: var(--red);
+    }
+
+    .authorization-panel.authorized .authorization-heading {
+      color: var(--green);
+    }
+
+    .authorization-panel.outdated .authorization-heading,
+    .authorization-panel.incomplete .authorization-heading {
+      color: var(--yellow);
+    }
+
+    .authorization-explanation {
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+
+    .authorization-blocked {
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid var(--red);
+      border-radius: 7px;
+      background: #241313;
+      color: #FF9B9B;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .authorization-allowed {
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #245B32;
+      border-radius: 7px;
+      background: #102015;
+      color: var(--green);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
     @media (min-width: 800px) {
       body {
         max-width: 1100px;
@@ -390,6 +459,12 @@
 
 <section class="panel">
   <h2>Submission Management</h2>
+
+  <p class="section-note">
+    Every submission must have a recorded acceptance of the current
+    CHAOS FREQUENCY Artist Broadcast Authorization Agreement before
+    it can be approved for broadcast.
+  </p>
 
   <div class="toolbar">
     <button class="primary" id="refreshSubmissions">Refresh Submissions</button>
@@ -491,6 +566,8 @@
   let adminKey = "";
   let connected = false;
 
+  const BROADCAST_AUTHORIZATION_VERSION = "CF-ABA-2026-12-22-v1";
+
   const activeAudioUrls = new Set();
 
   const connectionStatus = document.getElementById("connectionStatus");
@@ -546,10 +623,113 @@
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(data.error || "API request failed.");
+      const error = new Error(data.error || "API request failed.");
+      error.code = data.code || null;
+      error.status = response.status;
+      error.details = data;
+      throw error;
     }
 
     return data;
+  }
+
+  /* =====================================================
+     BROADCAST AUTHORIZATION VALIDATION
+     ===================================================== */
+
+  function getBroadcastAuthorizationState(item) {
+    const accepted = item.broadcast_authorization_accepted === true;
+    const version = item.broadcast_authorization_version;
+    const acceptedAt = item.broadcast_authorization_accepted_at;
+
+    if (!accepted) {
+      return {
+        authorized: false,
+        status: "not_authorized",
+        label: "NOT AUTHORIZED",
+        explanation:
+          "No recorded acceptance of the Artist Broadcast Authorization Agreement. This submission cannot be approved for broadcast.",
+        version,
+        acceptedAt
+      };
+    }
+
+    if (version !== BROADCAST_AUTHORIZATION_VERSION) {
+      return {
+        authorized: false,
+        status: "outdated",
+        label: "OUTDATED AGREEMENT",
+        explanation:
+          "The recorded agreement version does not match the current required version. This submission cannot be approved.",
+        version,
+        acceptedAt
+      };
+    }
+
+    if (!acceptedAt) {
+      return {
+        authorized: false,
+        status: "incomplete",
+        label: "INCOMPLETE RECORD",
+        explanation:
+          "Acceptance is marked as true, but no acceptance timestamp is recorded. This submission cannot be approved.",
+        version,
+        acceptedAt
+      };
+    }
+
+    return {
+      authorized: true,
+      status: "authorized",
+      label: "AUTHORIZED",
+      explanation:
+        "The current Artist Broadcast Authorization Agreement has a recorded acceptance and timestamp.",
+      version,
+      acceptedAt
+    };
+  }
+
+  function renderBroadcastAuthorization(item) {
+    const state = getBroadcastAuthorizationState(item);
+
+    const panel = createElement(
+      "div",
+      "authorization-panel " + state.status
+    );
+
+    panel.appendChild(
+      createElement("div", "authorization-heading", state.label)
+    );
+
+    panel.appendChild(
+      createElement("div", "authorization-explanation", state.explanation)
+    );
+
+    addField(
+      panel,
+      "Acceptance recorded",
+      item.broadcast_authorization_accepted === true ? "Yes" : "No"
+    );
+
+    addField(
+      panel,
+      "Accepted agreement version",
+      state.version || "No recorded acceptance"
+    );
+
+    addField(
+      panel,
+      "Required agreement version",
+      BROADCAST_AUTHORIZATION_VERSION
+    );
+
+    addField(
+      panel,
+      "Acceptance timestamp",
+      state.acceptedAt ? formatDate(state.acceptedAt) : "No recorded acceptance"
+    );
+
+    return { panel, state };
   }
 
   async function connectAPI() {
@@ -1099,7 +1279,7 @@
   function renderSubmission(item) {
     const card = createElement("article", "submission");
 
-    card.appendChild(createElement("h3", "", item.song_title));
+    card.appendChild(createElement("h3", "", item.song_title || "Untitled submission"));
 
     addField(card, "Submission ID", item.id);
     addField(card, "Artist", item.artist_name);
@@ -1119,6 +1299,9 @@
     addField(card, "Verification notes", item.verification_notes);
     addField(card, "Verification evidence", item.verification_evidence_url);
     addField(card, "Submitted", item.submitted_at);
+
+    const authorization = renderBroadcastAuthorization(item);
+    card.appendChild(authorization.panel);
 
     if (item.audio_file_size > 0 || item.audio_file_name) {
       card.appendChild(
@@ -1192,12 +1375,50 @@
     reason.maxLength = 2000;
 
     const approveButton = createElement("button", "primary", "Approve Submission");
-    approveButton.addEventListener("click", () => approveSubmission(item.id));
+
+    approveButton.disabled = !authorization.state.authorized;
+
+    approveButton.title = authorization.state.authorized
+      ? "Current broadcast authorization is recorded."
+      : "Approval blocked: current broadcast authorization is not recorded.";
+
+    approveButton.addEventListener("click", () => {
+      if (!getBroadcastAuthorizationState(item).authorized) {
+        alert(
+          "APPROVAL BLOCKED\n\n" +
+          "This submission does not have a complete, valid acceptance record for the current Artist Broadcast Authorization Agreement.\n\n" +
+          "No approval request was sent."
+        );
+        return;
+      }
+
+      approveSubmission(item.id);
+    });
+
+    card.append(reasonLabel, reason, approveButton);
+
+    if (!authorization.state.authorized) {
+      card.appendChild(
+        createElement(
+          "div",
+          "authorization-blocked",
+          "APPROVAL DISABLED — This submission cannot be approved until valid acceptance of the current Artist Broadcast Authorization Agreement is recorded."
+        )
+      );
+    } else {
+      card.appendChild(
+        createElement(
+          "div",
+          "authorization-allowed",
+          "Authorization check passed. The backend must still confirm all other approval requirements."
+        )
+      );
+    }
 
     const rejectButton = createElement("button", "danger", "Reject Submission");
     rejectButton.addEventListener("click", () => rejectSubmission(item.id, reason.value));
 
-    card.append(reasonLabel, reason, approveButton, rejectButton);
+    card.appendChild(rejectButton);
     submissionsContainer.appendChild(card);
   }
 
@@ -1258,6 +1479,20 @@
       ]);
 
     } catch (error) {
+      if (
+        error.code === "BROADCAST_AUTHORIZATION_REQUIRED" ||
+        error.status === 409
+      ) {
+        alert(
+          "APPROVAL BLOCKED BY THE SERVER\n\n" +
+          error.message +
+          "\n\nRefresh submissions and review the authorization record."
+        );
+
+        await loadSubmissions();
+        return;
+      }
+
       alert(error.message);
     }
   }
@@ -1354,19 +1589,23 @@
     addField(card, "Rights clearance", item.clearance_status);
     addField(card, "Added", item.created_at);
 
+    const authorization = renderBroadcastAuthorization(item);
+    card.appendChild(authorization.panel);
+
     const eligible =
       Boolean(item.submission_id) &&
       item.submission_status === "approved" &&
       item.audio_processing_status === "ready" &&
       clearance === "approved" &&
-      item.audio_available === true;
+      item.audio_available === true &&
+      authorization.state.authorized;
 
     if (!eligible) {
       card.appendChild(
         createElement(
           "p",
           "warning",
-          "This track does not currently meet all activation requirements."
+          "This track does not currently meet all activation requirements, including valid broadcast authorization."
         )
       );
     }

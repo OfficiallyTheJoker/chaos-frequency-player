@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
   <title>CHAOS FREQUENCY | Admin Control</title>
 
   <style>
@@ -189,6 +190,25 @@
       margin-top: 12px;
     }
 
+    .reset-link-panel {
+      margin-top: 14px;
+      padding: 14px;
+      background: #15151D;
+      border: 1px solid var(--purple);
+      border-radius: 8px;
+    }
+
+    .reset-link-panel input {
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .reset-link-warning {
+      color: var(--yellow);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
     .audio-player {
       margin: 14px 0;
       padding: 14px;
@@ -307,6 +327,12 @@
     Review new artist registrations and control account access.
     New accounts require manual approval before artists can access
     their dashboards.
+  </p>
+
+  <p class="section-note">
+    Password recovery is handled manually by the station founder.
+    Verify the artist's identity and registered email before generating
+    a reset link. Reset links expire after 30 minutes and can only be used once.
   </p>
 
   <div class="filter-grid">
@@ -471,6 +497,12 @@
     clearAudioUrls();
   }
 
+  function clearPasswordResetLinks() {
+    accountsContainer
+      .querySelectorAll(".reset-link-panel")
+      .forEach(panel => panel.remove());
+  }
+
   async function apiRequest(path, options = {}) {
     if (!connected) {
       throw new Error("Connect to the API first.");
@@ -545,6 +577,7 @@
     apiBase = "";
 
     stopAudioPlayers();
+    clearPasswordResetLinks();
 
     document.getElementById("adminKey").value = "";
 
@@ -715,8 +748,164 @@
       );
     }
 
+    const resetButton = createElement(
+      "button",
+      "secondary",
+      "Generate Password Reset Link"
+    );
+
+    resetButton.addEventListener("click", () =>
+      generatePasswordResetLink(account, card, resetButton)
+    );
+
+    actions.appendChild(resetButton);
+
     card.appendChild(actions);
     accountsContainer.appendChild(card);
+  }
+
+  async function generatePasswordResetLink(account, card, button) {
+    if (!connected) {
+      alert("Connect to the API first.");
+      return;
+    }
+
+    const accountId = account.account_id;
+
+    if (!accountId) {
+      alert("This account does not have a valid account ID.");
+      return;
+    }
+
+    const confirmed = confirm(
+      "Before continuing, confirm that you have personally verified this artist's identity and confirmed their registered email address:\n\n" +
+      account.email +
+      "\n\nGenerating a new link invalidates any previous unused password-reset link for this account.\n\nContinue?"
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Generating...";
+
+    try {
+      const result = await apiRequest(
+        "/api/admin/artist-accounts/" +
+          encodeURIComponent(accountId) +
+          "/password-reset",
+        {
+          method: "POST",
+          body: "{}"
+        }
+      );
+
+      if (!result.resetUrl) {
+        throw new Error("The server did not return a password-reset link.");
+      }
+
+      // Display the link only in the current authenticated admin page.
+      const oldPanel = card.querySelector(".reset-link-panel");
+      if (oldPanel) oldPanel.remove();
+
+      const panel = createElement("div", "reset-link-panel");
+
+      panel.appendChild(
+        createElement("h4", "success", "Password Reset Link Generated")
+      );
+
+      panel.appendChild(
+        createElement(
+          "p",
+          "metadata",
+          "Registered email: " + (result.email || account.email)
+        )
+      );
+
+      panel.appendChild(
+        createElement(
+          "p",
+          "metadata",
+          "Expires: " + formatDate(result.expiresAt)
+        )
+      );
+
+      panel.appendChild(
+        createElement(
+          "p",
+          "reset-link-warning",
+          "This is a private, single-use link. Send it only to the verified registered email address. Anyone possessing this link may reset the account password."
+        )
+      );
+
+      const linkInput = createElement("input");
+      linkInput.type = "text";
+      linkInput.readOnly = true;
+      linkInput.value = result.resetUrl;
+      linkInput.autocomplete = "off";
+      linkInput.spellcheck = false;
+      linkInput.setAttribute("aria-label", "Generated password reset link");
+
+      const copyButton = createElement(
+        "button",
+        "primary",
+        "Copy Reset Link"
+      );
+
+      const copyStatus = createElement(
+        "p",
+        "status",
+        "The link is displayed temporarily in this admin session."
+      );
+
+      copyButton.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(linkInput.value);
+          } else {
+            linkInput.focus();
+            linkInput.select();
+
+            const copied = document.execCommand("copy");
+
+            if (!copied) {
+              throw new Error("Clipboard access is unavailable. Select and copy the link manually.");
+            }
+          }
+
+          copyStatus.textContent =
+            "Link copied. Send it only to the verified registered email address.";
+
+          copyStatus.className = "status success";
+
+        } catch (error) {
+          copyStatus.textContent = error.message;
+          copyStatus.className = "status error";
+        }
+      });
+
+      const clearButton = createElement(
+        "button",
+        "neutral",
+        "Clear Link"
+      );
+
+      clearButton.addEventListener("click", () => {
+        linkInput.value = "";
+        panel.remove();
+      });
+
+      panel.append(linkInput, copyButton, clearButton, copyStatus);
+      card.appendChild(panel);
+
+      button.textContent = "Generate New Reset Link";
+
+    } catch (error) {
+      alert(error.message);
+      button.textContent = "Generate Password Reset Link";
+
+    } finally {
+      button.disabled = false;
+    }
   }
 
   async function updateArtistAccount(id, action) {

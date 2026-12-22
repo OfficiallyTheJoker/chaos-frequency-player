@@ -292,6 +292,17 @@
       line-height: 1.6;
     }
 
+    .restoration-warning {
+      padding: 12px;
+      margin: 12px 0;
+      background: #102015;
+      border: 1px solid #245B32;
+      border-radius: 7px;
+      color: var(--green);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
     @media (min-width: 800px) {
       body {
         max-width: 1100px;
@@ -404,6 +415,12 @@
     Rights revocation is a serious action. It changes the submission's
     clearance status, deactivates its tracks, and requests removal of
     the corresponding station files.
+  </div>
+
+  <div class="restoration-warning">
+    Restoring rights clearance requires verification of recording and
+    composition ownership. Tracks remain inactive after restoration
+    until an administrator explicitly activates them.
   </div>
 
   <div class="filter-grid">
@@ -1389,7 +1406,7 @@
         )
       );
 
-    } else if (clearance === "revoked") {
+    } else if (clearance === "revoked" && item.submission_id) {
       card.appendChild(
         createElement(
           "p",
@@ -1397,9 +1414,134 @@
           "Rights clearance revoked. This track cannot be activated."
         )
       );
+
+      const restoreButton = createElement(
+        "button",
+        "secondary",
+        "Restore Rights Clearance"
+      );
+
+      restoreButton.addEventListener("click", () =>
+        restoreTrackClearance(item, restoreButton)
+      );
+
+      card.appendChild(restoreButton);
+
+      card.appendChild(
+        createElement(
+          "p",
+          "section-note",
+          "Restoration requires verified recording and composition ownership. If third-party material is involved, supporting HTTPS evidence is required. This action does not activate the track or upload it."
+        )
+      );
     }
 
     tracksContainer.appendChild(card);
+  }
+
+  async function restoreTrackClearance(item, button) {
+    if (!connected) {
+      alert("Connect to the API first.");
+      return;
+    }
+
+    if (!item || !item.submission_id) {
+      alert("This track does not have a valid linked submission ID.");
+      return;
+    }
+
+    const notes = prompt(
+      "RESTORE RIGHTS CLEARANCE\n\nEnter the verification notes documenting how recording and composition ownership were confirmed:"
+    );
+
+    if (notes === null) return;
+
+    if (!notes.trim()) {
+      alert("Verification notes are required.");
+      return;
+    }
+
+    const evidence = prompt(
+      "If third-party material is involved, enter the HTTPS URL for supporting permission evidence.\n\nIf no third-party material is involved, leave this blank."
+    );
+
+    if (evidence === null) return;
+
+    const evidenceUrl = evidence.trim();
+
+    if (evidenceUrl) {
+      try {
+        const parsedEvidenceUrl = new URL(evidenceUrl);
+
+        if (
+          parsedEvidenceUrl.protocol !== "https:" ||
+          !parsedEvidenceUrl.hostname ||
+          parsedEvidenceUrl.username ||
+          parsedEvidenceUrl.password
+        ) {
+          throw new Error("Evidence must be a valid HTTPS URL.");
+        }
+      } catch (error) {
+        alert(error.message === "Evidence must be a valid HTTPS URL."
+          ? error.message
+          : "Evidence must be a valid HTTPS URL.");
+        return;
+      }
+    }
+
+    const confirmed = confirm(
+      "FINAL CONFIRMATION — RESTORE RIGHTS CLEARANCE?\n\n" +
+      "Track: " + (item.song_title || "Unknown track") + "\n" +
+      "Artist: " + (item.artist_name || "Unknown artist") + "\n" +
+      "Track ID: " + item.id + "\n" +
+      "Submission ID: " + item.submission_id + "\n\n" +
+      "You are confirming that recording and composition ownership have been verified.\n\n" +
+      "The backend will reject restoration if the ownership declarations do not meet its requirements or required third-party evidence is missing.\n\n" +
+      "The track will remain inactive. You must separately activate it after clearance is restored.\n\n" +
+      "Continue?"
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Restoring Clearance...";
+
+    try {
+      const result = await apiRequest(
+        "/api/admin/submissions/" +
+          encodeURIComponent(item.submission_id) +
+          "/clearance",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            status: "approved",
+            verificationNotes: notes.trim(),
+            verificationEvidenceUrl: evidenceUrl || null
+          })
+        }
+      );
+
+      alert(
+        (result.message || "Rights clearance approved.") +
+        "\n\nThe track remains inactive. Review the track and activate it separately when ready."
+      );
+
+      await Promise.all([
+        loadTracks(),
+        loadSubmissions(),
+        loadDeliveries()
+      ]);
+
+    } catch (error) {
+      alert(
+        "Rights clearance restoration failed:\n\n" +
+        error.message +
+        "\n\nThe backend may require verified ownership declarations or third-party permission evidence."
+      );
+
+      button.disabled = false;
+      button.textContent = "Restore Rights Clearance";
+    }
   }
 
   async function revokeTrackClearance(item, button) {
@@ -1504,7 +1646,10 @@
       );
 
       alert(result.message || "Track status updated.");
-      await loadTracks();
+      await Promise.all([
+        loadTracks(),
+        loadDeliveries()
+      ]);
 
     } catch (error) {
       alert(error.message);

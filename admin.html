@@ -124,19 +124,23 @@
       background: #101017;
     }
 
-    .track.active, .account.active, .delivery.uploaded {
+    .track.active, .account.active, .delivery.uploaded,
+    .delivery.removed {
       border-left-color: var(--green);
     }
 
     .account.pending_approval,
     .delivery.pending,
-    .delivery.uploading {
+    .delivery.uploading,
+    .delivery.removal_pending,
+    .delivery.removing {
       border-left-color: var(--yellow);
     }
 
     .account.rejected,
     .account.suspended,
-    .delivery.failed {
+    .delivery.failed,
+    .delivery.removal_failed {
       border-left-color: var(--red);
     }
 
@@ -245,10 +249,16 @@
       margin-bottom: 12px;
     }
 
-    .delivery-status.uploaded { color: var(--green); }
-    .delivery-status.failed { color: var(--red); }
+    .delivery-status.uploaded,
+    .delivery-status.removed { color: var(--green); }
+
+    .delivery-status.failed,
+    .delivery-status.removal_failed { color: var(--red); }
+
     .delivery-status.pending,
-    .delivery-status.uploading { color: var(--yellow); }
+    .delivery-status.uploading,
+    .delivery-status.removal_pending,
+    .delivery-status.removing { color: var(--yellow); }
 
     .delivery-error {
       padding: 12px;
@@ -269,6 +279,17 @@
       border-radius: 7px;
       color: var(--green);
       font-size: 13px;
+    }
+
+    .revocation-warning {
+      padding: 12px;
+      margin: 12px 0;
+      background: #241313;
+      border: 1px solid #663030;
+      border-radius: 7px;
+      color: #FF9B9B;
+      font-size: 13px;
+      line-height: 1.6;
     }
 
     @media (min-width: 800px) {
@@ -315,9 +336,7 @@
     <button class="neutral" id="disconnectButton">Disconnect</button>
   </div>
 
-  <div id="connectionStatus" class="status">
-    Not connected.
-  </div>
+  <div id="connectionStatus" class="status">Not connected.</div>
 </section>
 
 <section class="panel">
@@ -349,15 +368,10 @@
   </div>
 
   <div class="toolbar">
-    <button class="primary" id="refreshAccounts">
-      Refresh Artist Accounts
-    </button>
+    <button class="primary" id="refreshAccounts">Refresh Artist Accounts</button>
   </div>
 
-  <div id="accountCount" class="status">
-    No artist accounts loaded.
-  </div>
-
+  <div id="accountCount" class="status">No artist accounts loaded.</div>
   <div id="accounts">
     <p class="status">Connect to the backend to load artist accounts.</p>
   </div>
@@ -367,15 +381,10 @@
   <h2>Submission Management</h2>
 
   <div class="toolbar">
-    <button class="primary" id="refreshSubmissions">
-      Refresh Submissions
-    </button>
+    <button class="primary" id="refreshSubmissions">Refresh Submissions</button>
   </div>
 
-  <div id="submissionCount" class="status">
-    No submissions loaded.
-  </div>
-
+  <div id="submissionCount" class="status">No submissions loaded.</div>
   <div id="submissions">
     <p class="status">Connect to the backend to load submissions.</p>
   </div>
@@ -387,7 +396,15 @@
   <p class="section-note">
     Search approved tracks, review their clearance status, and control
     whether they are marked active in the CHAOS FREQUENCY database.
+    Revoking rights clearance deactivates the track and queues its exact
+    station-hosted file for removal.
   </p>
+
+  <div class="revocation-warning">
+    Rights revocation is a serious action. It changes the submission's
+    clearance status, deactivates its tracks, and requests removal of
+    the corresponding station files.
+  </div>
 
   <div class="filter-grid">
     <div>
@@ -411,13 +428,10 @@
   </div>
 
   <div class="toolbar">
-    <button class="primary" id="refreshTracks">
-      Search / Refresh Tracks
-    </button>
+    <button class="primary" id="refreshTracks">Search / Refresh Tracks</button>
   </div>
 
   <div id="trackCount" class="status">No tracks loaded.</div>
-
   <div id="tracks">
     <p class="status">Connect to the backend to load tracks.</p>
   </div>
@@ -446,15 +460,10 @@
   </div>
 
   <div class="toolbar">
-    <button class="primary" id="refreshDeliveries">
-      Refresh Station Deliveries
-    </button>
+    <button class="primary" id="refreshDeliveries">Refresh Station Deliveries</button>
   </div>
 
-  <div id="deliveryCount" class="status">
-    No delivery records loaded.
-  </div>
-
+  <div id="deliveryCount" class="status">No delivery records loaded.</div>
   <div id="deliveries">
     <p class="status">Connect to the backend to load station deliveries.</p>
   </div>
@@ -664,9 +673,7 @@
     const status = String(account.account_status || "unknown");
     const card = createElement("article", "account " + status);
 
-    card.appendChild(
-      createElement("h3", "", account.email || "Unknown email")
-    );
+    card.appendChild(createElement("h3", "", account.email || "Unknown email"));
 
     addField(card, "Account ID", account.account_id);
     addField(card, "Account status", status);
@@ -711,13 +718,11 @@
 
     if (status === "pending_approval") {
       const approveButton = createElement("button", "primary", "Approve Account");
-
       approveButton.addEventListener("click", () =>
         updateArtistAccount(account.account_id, "approve")
       );
 
       const rejectButton = createElement("button", "danger", "Reject Account");
-
       rejectButton.addEventListener("click", () =>
         updateArtistAccount(account.account_id, "reject")
       );
@@ -726,7 +731,6 @@
 
     } else if (status === "active") {
       const suspendButton = createElement("button", "danger", "Suspend Account");
-
       suspendButton.addEventListener("click", () =>
         updateArtistAccount(account.account_id, "suspend")
       );
@@ -735,7 +739,6 @@
 
     } else if (status === "suspended") {
       const reactivateButton = createElement("button", "primary", "Reactivate Account");
-
       reactivateButton.addEventListener("click", () =>
         updateArtistAccount(account.account_id, "reactivate")
       );
@@ -748,18 +751,13 @@
       );
     }
 
-    const resetButton = createElement(
-      "button",
-      "secondary",
-      "Generate Password Reset Link"
-    );
+    const resetButton = createElement("button", "secondary", "Generate Password Reset Link");
 
     resetButton.addEventListener("click", () =>
       generatePasswordResetLink(account, card, resetButton)
     );
 
     actions.appendChild(resetButton);
-
     card.appendChild(actions);
     accountsContainer.appendChild(card);
   }
@@ -803,7 +801,6 @@
         throw new Error("The server did not return a password-reset link.");
       }
 
-      // Display the link only in the current authenticated admin page.
       const oldPanel = card.querySelector(".reset-link-panel");
       if (oldPanel) oldPanel.remove();
 
@@ -814,19 +811,11 @@
       );
 
       panel.appendChild(
-        createElement(
-          "p",
-          "metadata",
-          "Registered email: " + (result.email || account.email)
-        )
+        createElement("p", "metadata", "Registered email: " + (result.email || account.email))
       );
 
       panel.appendChild(
-        createElement(
-          "p",
-          "metadata",
-          "Expires: " + formatDate(result.expiresAt)
-        )
+        createElement("p", "metadata", "Expires: " + formatDate(result.expiresAt))
       );
 
       panel.appendChild(
@@ -845,11 +834,7 @@
       linkInput.spellcheck = false;
       linkInput.setAttribute("aria-label", "Generated password reset link");
 
-      const copyButton = createElement(
-        "button",
-        "primary",
-        "Copy Reset Link"
-      );
+      const copyButton = createElement("button", "primary", "Copy Reset Link");
 
       const copyStatus = createElement(
         "p",
@@ -883,11 +868,7 @@
         }
       });
 
-      const clearButton = createElement(
-        "button",
-        "neutral",
-        "Clear Link"
-      );
+      const clearButton = createElement("button", "neutral", "Clear Link");
 
       clearButton.addEventListener("click", () => {
         linkInput.value = "";
@@ -929,8 +910,7 @@
 
     try {
       const result = await apiRequest(
-        "/api/admin/artist-accounts/" +
-          encodeURIComponent(id) + "/" + action,
+        "/api/admin/artist-accounts/" + encodeURIComponent(id) + "/" + action,
         {
           method: "POST",
           body: "{}"
@@ -1004,10 +984,7 @@
       audio.preload = "metadata";
       audio.src = objectUrl;
 
-      audio.setAttribute(
-        "aria-label",
-        "Audio preview: " + (title || "submission")
-      );
+      audio.setAttribute("aria-label", "Audio preview: " + (title || "submission"));
 
       playerContainer.replaceChildren();
 
@@ -1105,9 +1082,7 @@
   function renderSubmission(item) {
     const card = createElement("article", "submission");
 
-    card.appendChild(
-      createElement("h3", "", item.song_title)
-    );
+    card.appendChild(createElement("h3", "", item.song_title));
 
     addField(card, "Submission ID", item.id);
     addField(card, "Artist", item.artist_name);
@@ -1118,11 +1093,7 @@
     addField(card, "Submission status", item.submission_status);
     addField(card, "Audio status", item.audio_processing_status);
     addField(card, "Audio filename", item.audio_file_name);
-    addField(
-      card,
-      "Audio file size",
-      item.audio_file_size ? item.audio_file_size + " bytes" : "Not provided"
-    );
+    addField(card, "Audio file size", item.audio_file_size ? item.audio_file_size + " bytes" : "Not provided");
     addField(card, "Audio content type", item.audio_content_type);
     addField(card, "Rights clearance", item.clearance_status);
     addField(card, "Owns recording", item.owns_recording);
@@ -1134,39 +1105,22 @@
 
     if (item.audio_file_size > 0 || item.audio_file_name) {
       card.appendChild(
-        createElement(
-          "p",
-          "success",
-          "An uploaded audio file is recorded for this submission."
-        )
+        createElement("p", "success", "An uploaded audio file is recorded for this submission.")
       );
 
       const playerContainer = createElement("div", "audio-player");
       playerContainer.hidden = true;
 
-      const playerButton = createElement(
-        "button",
-        "secondary",
-        "Load Audio Player"
-      );
+      const playerButton = createElement("button", "secondary", "Load Audio Player");
 
       playerButton.addEventListener("click", () =>
-        loadSubmissionPlayer(
-          item.id,
-          item.song_title,
-          playerButton,
-          playerContainer
-        )
+        loadSubmissionPlayer(item.id, item.song_title, playerButton, playerContainer)
       );
 
       card.appendChild(playerButton);
       card.appendChild(playerContainer);
 
-      const downloadButton = createElement(
-        "button",
-        "primary",
-        "Download Original MP3"
-      );
+      const downloadButton = createElement("button", "primary", "Download Original MP3");
 
       downloadButton.addEventListener("click", () =>
         downloadSubmissionAudio(item.id, item.song_title)
@@ -1176,42 +1130,26 @@
 
     } else {
       card.appendChild(
-        createElement(
-          "p",
-          "warning",
-          "No uploaded MP3 is recorded. This may be a direct-link submission."
-        )
+        createElement("p", "warning", "No uploaded MP3 is recorded. This may be a direct-link submission.")
       );
     }
 
     if (item.audio_processing_status !== "ready") {
-      card.appendChild(
-        createElement("p", "warning", "Audio processing is not complete.")
-      );
+      card.appendChild(createElement("p", "warning", "Audio processing is not complete."));
     }
 
     if (item.clearance_status !== "approved") {
       card.appendChild(
-        createElement(
-          "p",
-          "warning",
-          "Rights clearance must be approved before submission approval."
-        )
+        createElement("p", "warning", "Rights clearance must be approved before submission approval.")
       );
     }
 
     const notesLabel = createElement("label", "", "Verification notes");
     const notes = createElement("textarea");
-
     notes.placeholder = "Describe the documents and permissions reviewed.";
     notes.maxLength = 2000;
 
-    const evidenceLabel = createElement(
-      "label",
-      "",
-      "Verification evidence HTTPS URL"
-    );
-
+    const evidenceLabel = createElement("label", "", "Verification evidence HTTPS URL");
     const evidence = createElement("input");
     evidence.type = "url";
     evidence.placeholder = "https://...";
@@ -1219,22 +1157,12 @@
 
     card.append(notesLabel, notes, evidenceLabel, evidence);
 
-    const clearanceButton = createElement(
-      "button",
-      "secondary",
-      "Approve Rights Clearance"
-    );
-
+    const clearanceButton = createElement("button", "secondary", "Approve Rights Clearance");
     clearanceButton.addEventListener("click", () =>
       verifyClearance(item.id, "approved", notes.value, evidence.value)
     );
 
-    const revokeButton = createElement(
-      "button",
-      "danger",
-      "Revoke Clearance"
-    );
-
+    const revokeButton = createElement("button", "danger", "Revoke Clearance");
     revokeButton.addEventListener("click", () =>
       verifyClearance(item.id, "revoked", notes.value, evidence.value)
     );
@@ -1243,32 +1171,16 @@
 
     const reasonLabel = createElement("label", "", "Rejection reason");
     const reason = createElement("textarea");
-
     reason.placeholder = "Explain why this submission is rejected.";
     reason.maxLength = 2000;
 
-    const approveButton = createElement(
-      "button",
-      "primary",
-      "Approve Submission"
-    );
+    const approveButton = createElement("button", "primary", "Approve Submission");
+    approveButton.addEventListener("click", () => approveSubmission(item.id));
 
-    approveButton.addEventListener("click", () =>
-      approveSubmission(item.id)
-    );
-
-    const rejectButton = createElement(
-      "button",
-      "danger",
-      "Reject Submission"
-    );
-
-    rejectButton.addEventListener("click", () =>
-      rejectSubmission(item.id, reason.value)
-    );
+    const rejectButton = createElement("button", "danger", "Reject Submission");
+    rejectButton.addEventListener("click", () => rejectSubmission(item.id, reason.value));
 
     card.append(reasonLabel, reason, approveButton, rejectButton);
-
     submissionsContainer.appendChild(card);
   }
 
@@ -1295,7 +1207,12 @@
       );
 
       alert("Rights clearance updated.");
-      await loadSubmissions();
+
+      await Promise.all([
+        loadSubmissions(),
+        loadTracks(),
+        loadDeliveries()
+      ]);
 
     } catch (error) {
       alert(error.message);
@@ -1374,15 +1291,11 @@
       if (active !== "") params.set("active", active);
 
       const query = params.toString();
-
-      const path = "/api/admin/tracks" +
-        (query ? "?" + query : "");
+      const path = "/api/admin/tracks" + (query ? "?" + query : "");
 
       const data = await apiRequest(path);
 
-      const tracks = Array.isArray(data.tracks)
-        ? data.tracks
-        : [];
+      const tracks = Array.isArray(data.tracks) ? data.tracks : [];
 
       document.getElementById("trackCount").textContent =
         tracks.length + " tracks returned.";
@@ -1403,16 +1316,17 @@
   }
 
   function renderTrack(item) {
+    const clearance = String(item.clearance_status || "").toLowerCase();
+
     const card = createElement(
       "article",
       item.active ? "track active" : "track"
     );
 
-    card.appendChild(
-      createElement("h3", "", item.song_title)
-    );
+    card.appendChild(createElement("h3", "", item.song_title));
 
     addField(card, "Track ID", item.id);
+    addField(card, "Submission ID", item.submission_id);
     addField(card, "Artist", item.artist_name);
     addField(card, "Genre", item.genre);
     addField(card, "Explicit", item.explicit ? "Yes" : "No");
@@ -1427,7 +1341,7 @@
       Boolean(item.submission_id) &&
       item.submission_status === "approved" &&
       item.audio_processing_status === "ready" &&
-      item.clearance_status === "approved" &&
+      clearance === "approved" &&
       item.audio_available === true;
 
     if (!eligible) {
@@ -1453,7 +1367,124 @@
     );
 
     card.appendChild(toggleButton);
+
+    if (clearance === "approved" && item.submission_id) {
+      const revokeButton = createElement(
+        "button",
+        "danger",
+        "Revoke Rights & Remove From Station"
+      );
+
+      revokeButton.addEventListener("click", () =>
+        revokeTrackClearance(item, revokeButton)
+      );
+
+      card.appendChild(revokeButton);
+
+      card.appendChild(
+        createElement(
+          "p",
+          "section-note",
+          "This action revokes rights clearance for the linked submission, deactivates its tracks, and queues the corresponding station files for removal."
+        )
+      );
+
+    } else if (clearance === "revoked") {
+      card.appendChild(
+        createElement(
+          "p",
+          "error",
+          "Rights clearance revoked. This track cannot be activated."
+        )
+      );
+    }
+
     tracksContainer.appendChild(card);
+  }
+
+  async function revokeTrackClearance(item, button) {
+    if (!connected) {
+      alert("Connect to the API first.");
+      return;
+    }
+
+    if (!item || !item.submission_id) {
+      alert("This track does not have a valid linked submission ID.");
+      return;
+    }
+
+    const notes = prompt(
+      "Enter the reason for revoking rights clearance:",
+      "Rights clearance revoked by station administrator."
+    );
+
+    if (notes === null) return;
+
+    if (!notes.trim()) {
+      alert("Verification notes are required.");
+      return;
+    }
+
+    const confirmed = confirm(
+      "FINAL CONFIRMATION — REVOKE RIGHTS AND REMOVE FROM STATION?\n\n" +
+      "Track: " + (item.song_title || "Unknown track") + "\n" +
+      "Artist: " + (item.artist_name || "Unknown artist") + "\n" +
+      "Track ID: " + item.id + "\n" +
+      "Submission ID: " + item.submission_id + "\n\n" +
+      "This action will:\n" +
+      "1. Revoke rights clearance for the linked submission.\n" +
+      "2. Deactivate tracks belonging to that submission.\n" +
+      "3. Queue the exact hosted station file for removal.\n\n" +
+      "This may interrupt broadcast of the affected music.\n\n" +
+      "Are you absolutely sure?"
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Revoking Rights...";
+
+    try {
+      const result = await apiRequest(
+        "/api/admin/submissions/" +
+          encodeURIComponent(item.submission_id) +
+          "/clearance",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            status: "revoked",
+            verificationNotes: notes.trim(),
+            verificationEvidenceUrl: null
+          })
+        }
+      );
+
+      const deactivated = Number.isInteger(result.deactivatedTracks)
+        ? result.deactivatedTracks
+        : 0;
+
+      const queued = Number.isInteger(result.queuedRemovals)
+        ? result.queuedRemovals
+        : 0;
+
+      alert(
+        "Rights clearance revoked successfully.\n\n" +
+        "Tracks deactivated: " + deactivated + "\n" +
+        "Station removals queued: " + queued + "\n\n" +
+        "The station worker will process the removal. Refresh the Station Delivery Monitor to check its progress."
+      );
+
+      await Promise.all([
+        loadTracks(),
+        loadDeliveries(),
+        loadSubmissions()
+      ]);
+
+    } catch (error) {
+      alert("Rights revocation failed:\n\n" + error.message);
+      button.disabled = false;
+      button.textContent = "Revoke Rights & Remove From Station";
+    }
   }
 
   async function setTrackActivation(id, active) {
@@ -1494,9 +1525,7 @@
         "/api/admin/station-deliveries?status=" + encodeURIComponent(status)
       );
 
-      const deliveries = Array.isArray(data.deliveries)
-        ? data.deliveries
-        : [];
+      const deliveries = Array.isArray(data.deliveries) ? data.deliveries : [];
 
       document.getElementById("deliveryCount").textContent =
         deliveries.length + " delivery records returned.";
@@ -1525,22 +1554,15 @@
   function renderDelivery(item) {
     const status = String(item.delivery_status || "unknown").toLowerCase();
 
-    const card = createElement(
-      "article",
-      "delivery " + status
-    );
+    const card = createElement("article", "delivery " + status);
 
     card.appendChild(
       createElement("h3", "", item.song_title || "Unknown track")
     );
 
-    const statusBadge = createElement(
-      "div",
-      "delivery-status " + status,
-      status
+    card.appendChild(
+      createElement("div", "delivery-status " + status, status.replace(/_/g, " "))
     );
-
-    card.appendChild(statusBadge);
 
     addField(card, "Delivery record ID", item.delivery_id);
     addField(card, "Track ID", item.track_id);
@@ -1549,12 +1571,15 @@
     addField(card, "Provider", item.provider);
     addField(card, "Remote destination", item.remote_path);
     addField(card, "Upload attempts", item.attempts);
+    addField(card, "Removal attempts", item.removal_attempts);
     addField(card, "Track active", item.active ? "Yes" : "No");
     addField(card, "Submission status", item.submission_status);
     addField(card, "Audio processing", item.audio_processing_status);
     addField(card, "Rights clearance", item.clearance_status);
     addField(card, "Last attempt", formatDate(item.last_attempt_at));
     addField(card, "Uploaded at", formatDate(item.uploaded_at));
+    addField(card, "Removal requested", formatDate(item.removal_requested_at));
+    addField(card, "Removed at", formatDate(item.removed_at));
     addField(card, "Record created", formatDate(item.created_at));
     addField(card, "Last updated", formatDate(item.updated_at));
 
@@ -1566,14 +1591,15 @@
           "The station worker reports that this track was successfully uploaded to the streaming host."
         )
       );
-    } else if (status === "failed") {
-      const errorBox = createElement(
-        "div",
-        "delivery-error",
-        "Last delivery error: " + (item.last_error || "No error details recorded.")
-      );
 
-      card.appendChild(errorBox);
+    } else if (status === "failed" || status === "removal_failed") {
+      card.appendChild(
+        createElement(
+          "div",
+          "delivery-error",
+          "Last delivery/removal error: " + (item.last_error || "No error details recorded.")
+        )
+      );
 
     } else if (status === "pending") {
       card.appendChild(
@@ -1590,6 +1616,33 @@
           "p",
           "warning",
           "The station worker currently reports this delivery as uploading."
+        )
+      );
+
+    } else if (status === "removal_pending") {
+      card.appendChild(
+        createElement(
+          "p",
+          "warning",
+          "Rights have been revoked. The station worker is waiting to remove the exact hosted track file."
+        )
+      );
+
+    } else if (status === "removing") {
+      card.appendChild(
+        createElement(
+          "p",
+          "warning",
+          "The station worker is currently removing the hosted track file."
+        )
+      );
+
+    } else if (status === "removed") {
+      card.appendChild(
+        createElement(
+          "div",
+          "delivery-success",
+          "The station worker reports that the exact hosted track file has been removed."
         )
       );
     }

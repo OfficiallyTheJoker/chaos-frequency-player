@@ -19,7 +19,7 @@
     }
 
     .container {
-      max-width: 650px;
+      max-width: 700px;
       margin: 25px auto;
       padding: 30px;
       background: linear-gradient(145deg, #171720, #0D0D13);
@@ -88,9 +88,7 @@
       cursor: default;
     }
 
-    input[type="file"] {
-      padding: 12px;
-    }
+    input[type="file"] { padding: 12px; }
 
     input[type="file"]::file-selector-button {
       padding: 9px 12px;
@@ -141,6 +139,73 @@
       font-size: 14px;
     }
 
+    .notice {
+      margin-top: 24px;
+      padding: 15px;
+      border-left: 3px solid #8529CF;
+      background: #17131F;
+      color: #C5C1CE;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .agreement {
+      margin-top: 24px;
+      padding: 18px;
+      border: 1px solid #393944;
+      border-radius: 10px;
+      background: #101018;
+    }
+
+    .agreement h3 {
+      color: #39D353;
+      font-size: 16px;
+      margin: 0 0 8px;
+    }
+
+    .agreement-meta {
+      color: #92929E;
+      font-size: 11px;
+      margin-bottom: 15px;
+    }
+
+    .agreement details {
+      border-top: 1px solid #393944;
+      padding-top: 12px;
+    }
+
+    .agreement summary {
+      color: #39D353;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 5px 0;
+    }
+
+    .agreement-text {
+      color: #C5C5CF;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .agreement-text h4 {
+      color: #F4F4F5;
+      font-size: 12px;
+      margin: 18px 0 5px;
+    }
+
+    .agreement-text p {
+      margin: 7px 0;
+    }
+
+    .agreement-text ul {
+      padding-left: 20px;
+    }
+
+    .agreement-text li {
+      margin: 5px 0;
+    }
+
     .consent {
       display: flex;
       align-items: flex-start;
@@ -149,6 +214,7 @@
       color: #D5D5DC;
       font-size: 13px;
       line-height: 1.6;
+      font-weight: normal;
     }
 
     .consent input {
@@ -159,15 +225,7 @@
       flex-shrink: 0;
     }
 
-    .notice {
-      margin-top: 24px;
-      padding: 15px;
-      border-left: 3px solid #8529CF;
-      background: #17131F;
-      color: #C5C1CE;
-      font-size: 12px;
-      line-height: 1.6;
-    }
+    .consent span { display: block; }
 
     button {
       width: 100%;
@@ -207,6 +265,8 @@
     }
 
     footer a { color: #39D353; }
+
+    [hidden] { display: none !important; }
   </style>
 </head>
 
@@ -278,13 +338,8 @@
 
       <div id="uploadSection">
         <label for="audioFile">Choose MP3 File *</label>
-        <input
-          type="file"
-          id="audioFile"
-          name="audioFile"
-          accept=".mp3,audio/mpeg"
-          required
-        >
+        <input type="file" id="audioFile"
+          name="audioFile" accept=".mp3,audio/mpeg" required>
 
         <p class="help">
           Maximum file size: 20 MB.
@@ -296,8 +351,7 @@
         <label for="songUrl">Direct MP3 Link *</label>
         <input id="songUrl" name="songUrl"
           type="url" maxlength="2048"
-          placeholder="https://example.com/song.mp3"
-          disabled>
+          placeholder="https://example.com/song.mp3" disabled>
 
         <p class="help">
           Provide a direct HTTPS link to an MP3 audio file.
@@ -305,7 +359,9 @@
         </p>
       </div>
 
-      <label for="explicit">Does this track contain explicit content? *</label>
+      <label for="explicit">
+        Does this track contain explicit content? *
+      </label>
       <select id="explicit" name="explicit" required>
         <option value="false">No</option>
         <option value="true">Yes</option>
@@ -339,21 +395,354 @@
       </select>
 
       <div class="notice">
-        Submitting music does not automatically grant
-        broadcast permission. CHAOS FREQUENCY will review
-        submissions and require appropriate rights
-        verification and authorization before broadcasting.
+        You must have the necessary rights and permissions
+        for every part of the music you submit. Third-party
+        samples, beats, compositions, performances and other
+        protected material must be properly authorized.
+        Submission does not automatically approve a track
+        for broadcast.
       </div>
 
+      <h2>Artist Broadcast Authorization</h2>
+
+      <section class="agreement" aria-labelledby="agreementTitle">
+        <h3 id="agreementTitle">
+          CHAOS FREQUENCY Artist Broadcast Authorization Agreement
+        </h3>
+
+        <div class="agreement-meta">
+          Agreement version: CF-ABA-1.0<br>
+          Effective version date: December 22, 2026
+        </div>
+
+        <details id="agreementDetails">
+          <summary>
+            READ THE COMPLETE BROADCAST AUTHORIZATION AGREEMENT
+          </summary>
+
+          <div class="agreement-text">
+
+            <p>
+              This Artist Broadcast Authorization Agreement
+              ("Agreement") is between the individual or entity
+              submitting the music ("Artist") and CHAOS FREQUENCY,
+              founded by OfficiallyTheJoker ("Station").
+            </p>
+
+            <p>
+              By affirmatively accepting this Agreement, Artist
+              agrees to the following terms for each track submitted
+              with that acceptance.
+            </p>
+
+            <h4>1. Authorization and License</h4>
+
+            <p>
+              Artist grants Station a non-exclusive, worldwide,
+              royalty-free license to use the submitted track for
+              the limited purposes described in this Agreement,
+              subject to Artist having the legal authority to grant
+              those rights.
+            </p>
+
+            <p>The authorization includes permission to:</p>
+
+            <ul>
+              <li>
+                Broadcast and publicly perform the track through
+                Station's internet radio stream and associated
+                authorized listening services.
+              </li>
+              <li>
+                Store, host, reproduce, encode, transcode, format,
+                cache and technically process the track as reasonably
+                necessary to prepare, operate and deliver the broadcast.
+              </li>
+              <li>
+                Deliver the track to Station's authorized streaming,
+                hosting, automation and technical service providers
+                solely for Station's operation.
+              </li>
+              <li>
+                Identify and promote the track using its title,
+                Artist name, supplied artwork and supplied
+                biographical information.
+              </li>
+              <li>
+                Use reasonable short excerpts of the track in
+                non-commercial Station promotional material
+                identifying or promoting the track or Station.
+              </li>
+            </ul>
+
+            <p>
+              This is a limited license for Station-related
+              broadcasting, operation and promotion. It is not
+              a transfer of ownership.
+            </p>
+
+            <h4>2. Ownership and Artist Rights</h4>
+
+            <p>
+              Artist retains ownership of all copyrights and other
+              intellectual property rights Artist owns in the
+              submitted music, subject to any rights belonging
+              to collaborators, labels, publishers, producers,
+              performers or other third parties.
+            </p>
+
+            <p>
+              Station does not acquire ownership of the recording,
+              composition, lyrics, artwork or Artist identity
+              through this Agreement.
+            </p>
+
+            <h4>3. Artist Representations and Warranties</h4>
+
+            <p>Artist represents and warrants that:</p>
+
+            <ul>
+              <li>
+                Artist is at least 18 years old or has the
+                authorization of a parent or legal guardian
+                where legally permitted and required.
+              </li>
+              <li>
+                Artist owns or has obtained all permissions
+                necessary to grant the license in this Agreement.
+              </li>
+              <li>
+                The submission does not knowingly infringe
+                another person's copyright, trademark, publicity
+                rights, privacy rights or other legal rights.
+              </li>
+              <li>
+                All necessary permissions from co-writers,
+                producers, performers, labels, publishers,
+                sample owners and other rights holders have
+                been obtained where applicable.
+              </li>
+              <li>
+                Artist has disclosed material third-party
+                content and will provide supporting evidence
+                when reasonably requested.
+              </li>
+              <li>
+                Artist will promptly notify Station if any
+                representation or authorization becomes
+                inaccurate or is withdrawn.
+              </li>
+            </ul>
+
+            <h4>4. AI-Assisted and Third-Party Material</h4>
+
+            <p>
+              AI-assisted, AI-generated and hybrid human/AI
+              music may be submitted, provided Artist has the
+              necessary rights and permissions to authorize
+              the uses described in this Agreement.
+            </p>
+
+            <p>
+              Artist is responsible for reviewing the terms
+              applicable to any AI music platform, sample library,
+              beat marketplace, recording service or other
+              third-party tool used to create the track.
+            </p>
+
+            <p>
+              This Agreement does not create copyright ownership
+              where none exists, override third-party licensing
+              restrictions, or authorize material that Artist
+              does not have the right to license.
+            </p>
+
+            <h4>5. No Guarantee of Broadcast or Payment</h4>
+
+            <p>
+              Submission does not guarantee acceptance,
+              approval, playlist placement, broadcast frequency,
+              audience size, promotion or continued availability.
+            </p>
+
+            <p>
+              Unless the parties agree otherwise in a separate
+              written agreement, this authorization is royalty-free
+              and Station does not owe Artist a payment, royalty,
+              fee or share of revenue under this Agreement.
+            </p>
+
+            <p>
+              This provision does not waive any non-waivable
+              statutory rights or payment obligations that
+              may apply under applicable law.
+            </p>
+
+            <h4>6. Station Responsibilities and Limitations</h4>
+
+            <p>
+              Station may review, reject, suspend, remove or
+              discontinue a track at its discretion, including
+              where there is a rights concern, technical issue,
+              policy concern or operational reason.
+            </p>
+
+            <p>
+              Station will not knowingly authorize unrelated
+              third parties to commercially exploit the submitted
+              track under this Agreement. Technical service
+              providers may process the track only as reasonably
+              necessary to operate Station.
+            </p>
+
+            <h4>7. Withdrawal and Removal</h4>
+
+            <p>
+              Artist may request withdrawal of a track or
+              termination of this authorization by contacting
+              Station through its published contact method.
+            </p>
+
+            <p>
+              After receiving a valid request, Station will
+              stop scheduling new broadcasts of the track and
+              make reasonable efforts to remove it from active
+              broadcast systems and controlled hosting locations
+              within a reasonable operational period.
+            </p>
+
+            <p>
+              Removal may not immediately eliminate copies
+              held in backups, temporary caches, technical
+              logs or third-party systems outside Station's
+              reasonable control. Such copies will not be
+              intentionally used for new broadcasts after
+              withdrawal, except where retention is required
+              by law or reasonably necessary for security,
+              dispute resolution or recordkeeping.
+            </p>
+
+            <h4>8. Claims and Rights Disputes</h4>
+
+            <p>
+              Artist agrees to notify Station promptly of any
+              ownership dispute, licensing restriction, claim
+              or other matter that could affect the authorization
+              granted here.
+            </p>
+
+            <p>
+              Station may temporarily suspend or remove a track
+              while a credible rights concern is reviewed.
+            </p>
+
+            <h4>9. No Partnership or Employment</h4>
+
+            <p>
+              This Agreement does not create a partnership,
+              joint venture, employment relationship,
+              management relationship, recording contract
+              or exclusive artist representation arrangement.
+            </p>
+
+            <h4>10. Duration and Termination</h4>
+
+            <p>
+              This Agreement becomes effective when Artist
+              affirmatively accepts it during submission.
+              The license continues while the track is
+              authorized for Station use, unless withdrawn
+              or terminated under this Agreement.
+            </p>
+
+            <p>
+              Termination does not invalidate lawful uses
+              made before termination. Provisions concerning
+              ownership, prior use, representations, disputes
+              and necessary recordkeeping survive to the
+              extent required by their nature or applicable law.
+            </p>
+
+            <h4>11. General Terms</h4>
+
+            <p>
+              This Agreement applies to the specific track
+              submitted with the acceptance. A separate
+              acceptance is required for a later submission
+              if the applicable agreement version changes.
+            </p>
+
+            <p>
+              Any amendment to this Agreement must be presented
+              to Artist for acceptance where required. If a
+              provision is found unenforceable, the remaining
+              provisions continue to the extent permitted by law.
+            </p>
+
+            <p>
+              Applicable law and any dispute procedures will
+              be determined by applicable law and any valid
+              agreement between the parties. Nothing here
+              removes rights that cannot legally be waived.
+            </p>
+
+            <h4>12. Electronic Acceptance</h4>
+
+            <p>
+              By checking the acceptance box and submitting
+              the form, Artist confirms that Artist has read
+              and agrees to this Agreement, intends to grant
+              the authorization described above, and consents
+              to electronic recording of that acceptance.
+            </p>
+
+            <p>
+              Station may retain the agreement version,
+              acceptance timestamp, submission reference
+              and associated account information as evidence
+              of acceptance.
+            </p>
+
+          </div>
+        </details>
+      </section>
+
+      <input
+        type="hidden"
+        id="authorizationAgreementVersion"
+        name="authorizationAgreementVersion"
+        value="CF-ABA-1.0"
+      >
+
       <label class="consent">
-        <input type="checkbox"
-          id="broadcastAcknowledgement"
-          required>
+        <input
+          type="checkbox"
+          id="authorizationAccepted"
+          name="authorizationAccepted"
+          value="true"
+          required
+        >
         <span>
-          I confirm that I am authorized to submit this
-          track for consideration. I understand that
-          submission alone does not authorize broadcasting,
-          distribution or other use of my music.
+          I have read and agree to the CHAOS FREQUENCY Artist
+          Broadcast Authorization Agreement, version CF-ABA-1.0.
+          I confirm that I have the authority to grant the
+          permissions described in it for this track. I consent
+          to electronic recording of my acceptance. *
+        </span>
+      </label>
+
+      <label class="consent">
+        <input
+          type="checkbox"
+          id="broadcastAcknowledgement"
+          name="broadcastAcknowledgement"
+          value="true"
+          required
+        >
+        <span>
+          I confirm that I am authorized to submit this track
+          for consideration and that the information I have
+          provided is accurate. *
         </span>
       </label>
 
@@ -382,6 +771,7 @@
       "https://chaos-frequency-production.up.railway.app/api";
 
     const TOKEN_KEY = "cf_artist_token";
+    const AGREEMENT_VERSION = "CF-ABA-1.0";
 
     const form = document.getElementById("submissionForm");
     const button = document.getElementById("submitButton");
@@ -502,7 +892,6 @@
         document.getElementById("genre").value =
           profile.genre || "";
 
-        // These details come from the verified artist profile.
         document.getElementById("artistName").readOnly = true;
         document.getElementById("email").readOnly = true;
         document.getElementById("country").readOnly = true;
@@ -542,7 +931,6 @@
         return;
       }
 
-      // No artist ID means this is the normal public guest form.
       authenticatedArtist = false;
       pageReady = true;
       button.disabled = false;
@@ -554,6 +942,29 @@
       if (!pageReady) {
         showMessage(
           "Please wait until your artist account has been verified.",
+          "error"
+        );
+        return;
+      }
+
+      const authorizationAccepted =
+        document.getElementById("authorizationAccepted").checked;
+
+      const broadcastAcknowledgement =
+        document.getElementById("broadcastAcknowledgement").checked;
+
+      if (!authorizationAccepted) {
+        showMessage(
+          "You must read and accept the Artist Broadcast Authorization Agreement before submitting.",
+          "error"
+        );
+        document.getElementById("authorizationAccepted").focus();
+        return;
+      }
+
+      if (!broadcastAcknowledgement) {
+        showMessage(
+          "Please confirm that you are authorized to submit this track.",
           "error"
         );
         return;
@@ -596,9 +1007,17 @@
 
       data.set(
         "broadcastAcknowledgement",
-        document.getElementById(
-          "broadcastAcknowledgement"
-        ).checked ? "true" : "false"
+        broadcastAcknowledgement ? "true" : "false"
+      );
+
+      data.set(
+        "authorizationAccepted",
+        authorizationAccepted ? "true" : "false"
+      );
+
+      data.set(
+        "authorizationAgreementVersion",
+        AGREEMENT_VERSION
       );
 
       let endpoint = `${API_BASE}/submissions`;
@@ -638,7 +1057,6 @@
         form.reset();
         updateAudioMethod();
 
-        // Restore authenticated artist details after form reset.
         if (authenticatedArtist) {
           await loadAuthenticatedArtist();
         }
@@ -646,7 +1064,7 @@
         showMessage(
           "Submission received! Your reference number is " +
           result.submissionId +
-          ". Your music is pending review. Submission does not grant broadcast permission. Thank you for submitting to CHAOS FREQUENCY.",
+          ". Your music is pending review. Thank you for submitting to CHAOS FREQUENCY.",
           "success"
         );
 

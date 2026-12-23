@@ -70,10 +70,39 @@
       margin: 0 auto 18px;
     }
 
+    .artist-heading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 5px 0 10px;
+    }
+
     h1 {
       font-size: 29px;
-      margin: 5px 0 10px;
+      margin: 0;
       overflow-wrap: anywhere;
+    }
+
+    .verification-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--green);
+      background: rgba(57, 211, 83, 0.10);
+      border: 1px solid var(--green);
+      border-radius: 20px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 0.7px;
+      white-space: nowrap;
+    }
+
+    .verification-badge .check {
+      font-size: 14px;
+      line-height: 1;
     }
 
     .genre {
@@ -199,7 +228,14 @@
     <section id="profile" class="profile" hidden>
       <img id="avatar" class="avatar" alt="Artist profile image" hidden>
 
-      <h1 id="artistName"></h1>
+      <div class="artist-heading">
+        <h1 id="artistName"></h1>
+        <span id="verificationBadge" class="verification-badge" hidden>
+          <span class="check" aria-hidden="true">✓</span>
+          VERIFIED ARTIST
+        </span>
+      </div>
+
       <div id="genre" class="genre"></div>
       <div id="country" class="country"></div>
 
@@ -274,6 +310,13 @@
           addLink(container, label.replace(/[_-]/g, " "), url);
         }
       }
+    }
+
+    function displayVerification(artist) {
+      const badge = document.getElementById("verificationBadge");
+
+      // Verification is controlled exclusively by the Admin Hub.
+      badge.hidden = artist.is_verified !== true;
     }
 
     function displayTracks(items) {
@@ -372,6 +415,8 @@
 
       document.getElementById("artistName").textContent =
         artist.artist_name || "Independent Artist";
+
+      displayVerification(artist);
 
       document.getElementById("genre").textContent =
         artist.genre || "Independent Artist";

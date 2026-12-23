@@ -189,7 +189,24 @@
       color: var(--green);
       overflow-wrap: anywhere;
     }
+.verification-badge {
+  display: inline-block;
+  padding: 4px 9px;
+  margin: 6px 0;
+  border-radius: 5px;
+  background: #102015;
+  border: 1px solid var(--green);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
 
+.verification-note {
+  color: var(--silver);
+  font-size: 12px;
+  line-height: 1.5;
+}
     .account-actions {
       margin-top: 12px;
     }
@@ -907,7 +924,33 @@
       addField(profileCard, "Website", profile.website_url);
       addField(profileCard, "Social links", profile.social_links);
       addField(profileCard, "Profile image URL", profile.profile_image_url);
+      const verified = profile.is_verified === true;
 
+      if (verified) {
+        profileCard.appendChild(
+          createElement("span", "verification-badge", "✓ VERIFIED ARTIST")
+        );
+      } else {
+        profileCard.appendChild(
+          createElement("span", "warning", "NOT VERIFIED")
+        );
+      }
+
+      addField(profileCard, "Verified", verified ? "Yes" : "No");
+      addField(profileCard, "Verified by", profile.verified_by);
+      addField(profileCard, "Verified at", formatDate(profile.verified_at));
+
+      const verificationButton = createElement(
+        "button",
+        verified ? "danger" : "primary",
+        verified ? "Revoke Verification" : "Grant Verification"
+      );
+
+      verificationButton.addEventListener("click", () =>
+        setArtistVerification(profile, verificationButton)
+      );
+
+      profileCard.appendChild(verificationButton);
       card.appendChild(profileCard);
     });
 
@@ -958,7 +1001,57 @@
     card.appendChild(actions);
     accountsContainer.appendChild(card);
   }
+  async function setArtistVerification(profile, button) {
+    if (!profile || !profile.artist_id) {
+      alert("This artist profile has no valid ID.");
+      return;
+    }
 
+    const verified = profile.is_verified !== true;
+
+    const notes = prompt(
+      verified
+        ? "Optional: Enter the reason this artist is being verified."
+        : "Optional: Enter the reason this artist's verification is being revoked.",
+      ""
+    );
+
+    if (notes === null) return;
+
+    button.disabled = true;
+    button.textContent = verified ? "Verifying..." : "Revoking...";
+
+    try {
+      const result = await apiRequest(
+        "/api/admin/artist-profiles/" +
+          encodeURIComponent(profile.artist_id) +
+          "/verification",
+        {
+          method: "PATCH",
+          body: JSON.stringify({
+            verified,
+            notes: notes.trim() || null
+          })
+        }
+      );
+
+      alert(result.message || (
+        verified
+          ? "Artist verification granted."
+          : "Artist verification revoked."
+      ));
+
+      await loadArtistAccounts();
+
+    } catch (error) {
+      alert("Unable to update artist verification:\n\n" + error.message);
+
+      button.disabled = false;
+      button.textContent = verified
+        ? "Grant Verification"
+        : "Revoke Verification";
+    }
+  }
   async function generatePasswordResetLink(account, card, button) {
     if (!connected) {
       alert("Connect to the API first.");

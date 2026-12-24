@@ -130,9 +130,11 @@
     .hero {
       position: relative;
       min-height: 560px;
-      padding: 100px 8% 90px;
+      padding: 90px 8%;
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 44px;
       background:
         radial-gradient(ellipse at 82% 48%, rgba(133,41,207,.24), transparent 38%),
         radial-gradient(ellipse at 10% 80%, rgba(57,211,83,.12), transparent 35%),
@@ -155,7 +157,18 @@
     .hero-content {
       position: relative;
       z-index: 1;
-      max-width: 760px;
+      max-width: 690px;
+    }
+
+    .hero-art {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: min(36vw, 430px);
+      max-height: 430px;
+      object-fit: contain;
+      filter: drop-shadow(0 18px 42px rgba(0,0,0,.48));
+      flex: 0 0 auto;
     }
 
     .eyebrow {
@@ -240,41 +253,6 @@
     .button-secondary:hover {
       border-color: var(--green);
       color: var(--green);
-    }
-
-    .hero-stamp {
-      position: absolute;
-      right: 8%;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 230px;
-      height: 230px;
-      border: 1px solid rgba(57,211,83,.32);
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      color: var(--green);
-      box-shadow:
-        0 0 0 14px rgba(57,211,83,.025),
-        0 0 0 30px rgba(57,211,83,.02),
-        0 0 55px rgba(57,211,83,.08);
-    }
-
-    .hero-stamp strong {
-      display: block;
-      font-size: 32px;
-      letter-spacing: 3px;
-      line-height: 1.1;
-    }
-
-    .hero-stamp small {
-      display: block;
-      margin-top: 9px;
-      color: var(--muted);
-      font-size: 9px;
-      letter-spacing: 3px;
-      text-transform: uppercase;
     }
 
     .ticker {
@@ -495,9 +473,16 @@
         min-height: 510px;
       }
 
-      .hero-stamp {
-        right: -70px;
-        opacity: .22;
+      .hero {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 30px;
+      }
+
+      .hero-art {
+        width: min(62vw, 300px);
+        max-height: 300px;
+        align-self: center;
       }
 
       .feature-grid {
@@ -532,15 +517,9 @@
         letter-spacing: -2px;
       }
 
-      .hero-stamp {
-        width: 160px;
-        height: 160px;
-        right: -65px;
-        top: 72%;
-      }
-
-      .hero-stamp strong {
-        font-size: 22px;
+      .hero-art {
+        width: min(72vw, 260px);
+        max-height: 260px;
       }
 
       .section {
@@ -627,12 +606,7 @@
           </div>
         </div>
 
-        <div class="hero-stamp" aria-hidden="true">
-          <div>
-            <strong>ALL<br>GENRES</strong>
-            <small>One frequency</small>
-          </div>
-        </div>
+        <img class="hero-art" src="assets/68477C59-8830-4902-8A9B-108C7AABB575.png" alt="CHAOS FREQUENCY station artwork" fetchpriority="high">
       </section>
 
       <div class="ticker">

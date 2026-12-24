@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09090D">
+<title>Discover Artists | CHAOS FREQUENCY</title>
+<style>
+:root {
+  --bg:#09090D; --panel:#15151D; --green:#39D353;
+  --purple:#8529CF; --silver:#C6C6CE;
+  --muted:#888894; --border:#30303B;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; padding:28px 16px 42px;
+  background:var(--bg); color:white;
+  font-family:Arial,sans-serif;
+}
+.container { max-width:1120px; margin:auto; }
+header { text-align:center; margin-bottom:28px; }
+.brand {
+  color:var(--green); font-size:25px;
+  font-weight:900; letter-spacing:2px;
+}
+.slogan {
+  color:var(--silver); font-size:12px;
+  letter-spacing:1px; margin-top:7px;
+}
+.intro { text-align:center; margin:34px auto 26px; }
+.eyebrow {
+  color:var(--purple); font-size:12px;
+  font-weight:bold; letter-spacing:2px;
+}
+h1 { font-size:clamp(28px,5vw,42px); margin:10px 0; }
+.intro p {
+  max-width:680px; margin:auto;
+  color:var(--silver); line-height:1.65;
+}
+.toolbar {
+  display:flex; flex-wrap:wrap; gap:12px;
+  align-items:center; justify-content:space-between;
+  margin:28px 0 20px;
+}
+.search {
+  flex:1 1 250px; min-width:0;
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:10px; color:white;
+  font-size:15px; padding:13px 15px; outline:none;
+}
+.search:focus { border-color:var(--green); }
+.count { color:var(--muted); font-size:13px; }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));
+  gap:18px;
+}
+.artist-card {
+  display:flex; flex-direction:column; min-width:0;
+  overflow:hidden; background:var(--panel);
+  border:1px solid var(--border); border-radius:16px;
+  color:white; text-decoration:none;
+  transition:border-color .18s,transform .18s;
+}
+.artist-card:hover,.artist-card:focus-visible {
+  border-color:var(--green); transform:translateY(-2px);
+  outline:none;
+}
+.photo-wrap {
+  display:grid; place-items:center; height:190px;
+  background:#101018; border-bottom:1px solid var(--border);
+}
+.photo { width:100%; height:100%; object-fit:cover; }
+.photo-placeholder {
+  display:grid; place-items:center;
+  width:92px; height:92px;
+  border:2px solid var(--purple); border-radius:50%;
+  color:var(--green); font-size:34px; font-weight:bold;
+  background:#1b1723;
+}
+.card-body {
+  padding:17px; display:flex; flex:1; flex-direction:column;
+}
+.name-row {
+  display:flex; flex-wrap:wrap; align-items:center;
+  gap:8px; margin-bottom:9px;
+}
+h2 { font-size:19px; line-height:1.25; margin:0; overflow-wrap:anywhere; }
+.verified {
+  color:var(--green); border:1px solid var(--green);
+  background:rgba(57,211,83,.09); border-radius:20px;
+  padding:4px 7px; font-size:9px; font-weight:bold;
+  letter-spacing:.5px; white-space:nowrap;
+}
+.genre {
+  display:inline-block; align-self:flex-start;
+  color:var(--green); border:1px solid rgba(57,211,83,.65);
+  border-radius:20px; padding:5px 10px;
+  font-size:11px; margin-bottom:10px;
+}
+.bio {
+  color:var(--silver); font-size:13px; line-height:1.55;
+  margin:0 0 14px; overflow-wrap:anywhere;
+}
+.meta {
+  color:var(--muted); font-size:11px;
+  margin-top:auto; padding-top:10px;
+}
+.view {
+  color:var(--green); font-size:12px;
+  font-weight:bold; margin-top:13px;
+}
+.message {
+  color:var(--silver); text-align:center; padding:32px 12px;
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:14px; line-height:1.6;
+}
+.error { color:#F04444; }
+.cta {
+  text-align:center; margin:34px 0 10px;
+  padding:24px 18px; background:var(--panel);
+  border:1px solid var(--border); border-radius:16px;
+}
+.cta h2 { color:var(--green); margin-bottom:9px; }
+.cta p { color:var(--silver); line-height:1.6; margin:0 0 16px; }
+.cta a {
+  display:inline-block; background:var(--purple); color:white;
+  text-decoration:none; border-radius:8px;
+  padding:11px 17px; font-weight:bold; font-size:13px;
+}
+footer {
+  color:var(--muted); text-align:center;
+  font-size:11px; line-height:1.8; margin-top:28px;
+}
+footer a { color:var(--green); text-decoration:none; }
+</style>
+</head>
+<body>
+<main class="container">
+<header>
+  <div class="brand">CHAOS FREQUENCY</div>
+  <div class="slogan">THE SOUND OF CONTROLLED CHAOS</div>
+</header>
+
+<section class="intro">
+  <div class="eyebrow">INDEPENDENT MUSIC. WORLDWIDE.</div>
+  <h1>DISCOVER ARTISTS</h1>
+  <p>Meet the independent artists bringing their sound to CHAOS FREQUENCY. Explore their profiles, discover their music, and find your next favorite sound.</p>
+</section>
+
+<div class="toolbar">
+  <input id="search" class="search" type="search"
+    placeholder="Search artists, genres, or countries..."
+    aria-label="Search artists">
+  <div id="count" class="count">Loading artists…</div>
+</div>
+
+<div id="message" class="message" role="status">
+  Loading the artist directory…
+</div>
+<section id="artistGrid" class="grid"
+  aria-label="Artist directory" hidden></section>
+
+<section class="cta">
+  <h2>YOUR SOUND BELONGS HERE</h2>
+  <p>Are you an independent musician? Create your artist profile and submit your music for consideration.</p>
+  <a href="https://officiallythejoker.github.io/chaos-frequency-player/register.html"
+     target="_blank" rel="noopener noreferrer">JOIN CHAOS FREQUENCY</a>
+</section>
+
+<footer>
+  <div>Worldwide Independent Music Broadcasting Network</div>
+  <div>Founded by OfficiallyTheJoker</div>
+  <p><a href="https://sites.google.com/view/chaosfrequency/listen-live?authuser=0">Listen Live</a></p>
+</footer>
+</main>
+
+<script>
+const API_URL = "https://chaos-frequency-production.up.railway.app/api/public";
+const PROFILE_BASE = "https://officiallythejoker.github.io/chaos-frequency-player/artist.html?id=";
+
+const grid = document.getElementById("artistGrid");
+const message = document.getElementById("message");
+const count = document.getElementById("count");
+const search = document.getElementById("search");
+let artists = [];
+
+function safeText(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function makeCard(artist) {
+  const link = document.createElement("a");
+  link.className = "artist-card";
+  link.href = PROFILE_BASE + encodeURIComponent(artist.id);
+  link.setAttribute("aria-label",
+    "View " + (artist.artist_name || "artist") + " profile");
+
+  const photoWrap = document.createElement("div");
+  photoWrap.className = "photo-wrap";
+
+  if (artist.has_profile_image) {
+    const photo = document.createElement("img");
+    photo.className = "photo";
+    photo.alt = (artist.artist_name || "Artist") + " profile photo";
+    photo.loading = "lazy";
+    photo.src = API_URL + "/artists/" +
+      encodeURIComponent(artist.id) + "/photo";
+
+    photo.onerror = () => {
+      const placeholder = document.createElement("div");
+      placeholder.className = "photo-placeholder";
+      placeholder.textContent =
+        (safeText(artist.artist_name).charAt(0) || "♪").toUpperCase();
+      photo.replaceWith(placeholder);
+    };
+    photoWrap.appendChild(photo);
+  } else {
+    const placeholder = document.createElement("div");
+    placeholder.className = "photo-placeholder";
+    placeholder.textContent =
+      (safeText(artist.artist_name).charAt(0) || "♪").toUpperCase();
+    photoWrap.appendChild(placeholder);
+  }
+
+  const body = document.createElement("div");
+  body.className = "card-body";
+
+  const nameRow = document.createElement("div");
+  nameRow.className = "name-row";
+
+  const name = document.createElement("h2");
+  name.textContent = safeText(artist.artist_name) || "Independent Artist";
+  nameRow.appendChild(name);
+
+  if (artist.is_verified === true) {
+    const badge = document.createElement("span");
+    badge.className = "verified";
+    badge.textContent = "✓ VERIFIED";
+    nameRow.appendChild(badge);
+  }
+
+  const genre = document.createElement("span");
+  genre.className = "genre";
+  genre.textContent = safeText(artist.genre) || "Independent Artist";
+
+  const bio = document.createElement("p");
+  bio.className = "bio";
+  const fullBio = safeText(artist.bio);
+  bio.textContent = fullBio
+    ? (fullBio.length > 145
+      ? fullBio.slice(0,142).trimEnd() + "…" : fullBio)
+    : "Explore this artist’s public profile and published music.";
+
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  const details = [];
+  if (safeText(artist.country)) details.push(safeText(artist.country));
+
+  if (Number.isFinite(Number(artist.active_track_count))) {
+    const total = Number(artist.active_track_count);
+    details.push(total +
+      (total === 1 ? " published track" : " published tracks"));
+  }
+  meta.textContent = details.join(" • ");
+
+  const view = document.createElement("div");
+  view.className = "view";
+  view.textContent = "VIEW ARTIST PROFILE →";
+
+  body.append(nameRow,genre,bio,meta,view);
+  link.append(photoWrap,body);
+  return link;
+}
+
+function render() {
+  const term = search.value.trim().toLowerCase();
+
+  const filtered = artists.filter((artist) => {
+    const haystack = [
+      artist.artist_name,artist.genre,artist.country,artist.bio
+    ].map(safeText).join(" ").toLowerCase();
+    return haystack.includes(term);
+  });
+
+  grid.replaceChildren();
+  filtered.forEach((artist) => grid.appendChild(makeCard(artist)));
+  count.textContent = filtered.length +
+    (filtered.length === 1 ? " artist" : " artists");
+
+  if (filtered.length) {
+    message.hidden = true;
+    grid.hidden = false;
+  } else {
+    grid.hidden = true;
+    message.hidden = false;
+    message.classList.remove("error");
+    message.textContent = artists.length
+      ? "No artists match that search. Try another name, genre, or country."
+      : "No public artist profiles are available yet. Check back soon.";
+  }
+}
+
+async function loadArtists() {
+  try {
+    const response = await fetch(API_URL + "/artists", {cache:"no-store"});
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "The artist directory could not be loaded.");
+    }
+
+    artists = Array.isArray(data.artists) ? data.artists : [];
+    artists.sort((a,b) =>
+      safeText(a.artist_name).localeCompare(safeText(b.artist_name)));
+    render();
+  } catch (error) {
+    count.textContent = "";
+    grid.hidden = true;
+    message.hidden = false;
+    message.classList.add("error");
+    message.textContent = error.message ||
+      "Unable to load artists right now. Please try again later.";
+  }
+}
+
+search.addEventListener("input",render);
+loadArtists();
+</script>
+</body>
+</html>

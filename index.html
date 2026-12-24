@@ -63,6 +63,33 @@
       letter-spacing: 1px;
     }
 
+    .player-nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 22px 0 4px;
+    }
+
+    .player-nav a {
+      display: inline-block;
+      padding: 10px 17px;
+      border: 1px solid #393944;
+      border-radius: 30px;
+      color: #C6C6CE;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: bold;
+      transition: border-color .2s, color .2s, background .2s;
+    }
+
+    .player-nav a:hover,
+    .player-nav a:focus-visible {
+      border-color: #39D353;
+      color: #39D353;
+      outline: none;
+    }
+
     .divider {
       height: 2px;
       width: 70px;
@@ -169,6 +196,11 @@
 
     <h1>CHAOS <span>FREQUENCY</span></h1>
     <div class="slogan">THE SOUND OF CONTROLLED CHAOS</div>
+
+    <nav class="player-nav" aria-label="CHAOS FREQUENCY navigation">
+      <a href="discover-artists.html" target="_self">DISCOVER ARTISTS</a>
+      <a href="submit.html" target="_self">SUBMIT MUSIC</a>
+    </nav>
 
     <div class="divider"></div>
 

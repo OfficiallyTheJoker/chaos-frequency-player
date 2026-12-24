@@ -209,19 +209,32 @@
       line-height: 1.5;
     }
 
-    .discoverability-status {
+    .discoverability-note {
       color: var(--silver);
       font-size: 12px;
-      margin: 8px 0;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
+    .discoverability-status {
+      display: inline-block;
+      padding: 4px 9px;
+      margin: 6px 0;
+      border-radius: 5px;
+      font-size: 11px;
       font-weight: bold;
-      letter-spacing: 0.5px;
+      letter-spacing: 1px;
     }
 
     .discoverability-status.visible {
+      background: #102015;
+      border: 1px solid var(--green);
       color: var(--green);
     }
 
     .discoverability-status.hidden {
+      background: #211D11;
+      border: 1px solid var(--yellow);
       color: var(--yellow);
     }
 
@@ -969,19 +982,27 @@
 
       profileCard.appendChild(verificationButton);
 
-      // DISCOVER ARTISTS VISIBILITY CONTROL
+      // PUBLIC DISCOVER ARTISTS VISIBILITY
 
       const discoverable = profile.is_discoverable !== false;
 
-      const discoverabilityStatus = createElement(
-        "div",
-        "discoverability-status " + (discoverable ? "visible" : "hidden"),
-        discoverable
-          ? "VISIBLE IN DISCOVER ARTISTS"
-          : "HIDDEN FROM DISCOVER ARTISTS"
+      profileCard.appendChild(
+        createElement(
+          "span",
+          "discoverability-status " + (discoverable ? "visible" : "hidden"),
+          discoverable
+            ? "VISIBLE IN DISCOVER ARTISTS"
+            : "HIDDEN FROM DISCOVER ARTISTS"
+        )
       );
 
-      profileCard.appendChild(discoverabilityStatus);
+      profileCard.appendChild(
+        createElement(
+          "p",
+          "discoverability-note",
+          "This setting controls whether the artist profile appears in the public Discover Artists directory. It does not delete the profile, remove approved tracks, change verification, or affect station delivery."
+        )
+      );
 
       const discoverabilityButton = createElement(
         "button",
@@ -1046,43 +1067,6 @@
     accountsContainer.appendChild(card);
   }
 
-  async function setArtistDiscoverability(profile, button) {
-    if (!profile || !profile.artist_id) {
-      alert("This artist profile has no valid ID.");
-      return;
-    }
-
-    const currentlyVisible = profile.is_discoverable !== false;
-    const discoverable = !currentlyVisible;
-
-    button.disabled = true;
-    button.textContent = discoverable ? "Showing..." : "Hiding...";
-
-    try {
-      const result = await apiRequest(
-        "/api/admin/artist-profiles/" +
-          encodeURIComponent(profile.artist_id) +
-          "/discoverability",
-        {
-          method: "PATCH",
-          body: JSON.stringify({ discoverable })
-        }
-      );
-
-      alert(result.message || "Artist Discover visibility updated.");
-
-      await loadArtistAccounts();
-
-    } catch (error) {
-      alert("Unable to update Discover Artists visibility:\n\n" + error.message);
-
-      button.disabled = false;
-      button.textContent = currentlyVisible
-        ? "Hide from Discover"
-        : "Show in Discover";
-    }
-  }
-
   async function setArtistVerification(profile, button) {
     if (!profile || !profile.artist_id) {
       alert("This artist profile has no valid ID.");
@@ -1139,6 +1123,56 @@
       button.textContent = verified
         ? "Grant Verification"
         : "Revoke Verification";
+    }
+  }
+
+  async function setArtistDiscoverability(profile, button) {
+    if (!profile || !profile.artist_id) {
+      alert("This artist profile has no valid ID.");
+      return;
+    }
+
+    const discoverable = profile.is_discoverable !== true;
+
+    const action = discoverable ? "show" : "hide";
+
+    const confirmed = confirm(
+      "Are you sure you want to " + action +
+      " this artist profile in the public Discover Artists directory?\n\n" +
+      "This does not delete the profile, remove its approved tracks, change verification, or affect station delivery."
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = discoverable ? "Showing..." : "Hiding...";
+
+    try {
+      const result = await apiRequest(
+        "/api/admin/artist-profiles/" +
+          encodeURIComponent(profile.artist_id) +
+          "/discoverability",
+        {
+          method: "PATCH",
+          body: JSON.stringify({ discoverable })
+        }
+      );
+
+      alert(result.message || (
+        discoverable
+          ? "Artist profile is now visible in Discover Artists."
+          : "Artist profile is now hidden from Discover Artists."
+      ));
+
+      await loadArtistAccounts();
+
+    } catch (error) {
+      alert("Unable to update Discover Artists visibility:\n\n" + error.message);
+
+      button.disabled = false;
+      button.textContent = discoverable
+        ? "Show in Discover"
+        : "Hide from Discover";
     }
   }
 

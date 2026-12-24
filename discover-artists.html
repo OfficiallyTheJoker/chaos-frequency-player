@@ -308,15 +308,24 @@
     }
 
     .artist-cover img {
+      position: relative;
+      z-index: 1;
+      display: block;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      object-position: center center;
+      background: #101017;
     }
 
     .artist-placeholder {
       color: rgba(57,211,83,.8);
       font-size: 45px;
       font-weight: 900;
+    }
+
+    .artist-placeholder[hidden] {
+      display: none;
     }
 
     .verified {
@@ -718,15 +727,14 @@
         const imageURL =
           `${API_BASE}/api/public/artists/${id}/photo`;
 
-        const placeholder =
-          `<div class="artist-placeholder">CF</div>`;
-
         const image = `
           <img
             src="${imageURL}"
             alt="${name} profile photo"
             loading="lazy"
-            onerror="this.outerHTML='${placeholder}'">
+            onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+
+          <div class="artist-placeholder" hidden>CF</div>
         `;
 
         return `

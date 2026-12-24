@@ -548,8 +548,8 @@
 
   <header class="topbar">
     <a class="brand"
-       href="https://officiallythejoker.github.io/chaos-frequency-player/homepage.html"
-       target="_top">
+       href="homepage.html"
+       target="_self">
       <div class="brand-mark">CF</div>
       <div>
         <div class="brand-name">CHAOS FREQUENCY</div>
@@ -558,16 +558,16 @@
     </a>
 
     <nav class="nav" aria-label="Main navigation">
-      <a href="https://officiallythejoker.github.io/chaos-frequency-player/homepage.html" target="_top">Home</a>
-      <a href="https://officiallythejoker.github.io/chaos-frequency-player/" target="_top">Listen Live</a>
+      <a href="homepage.html" target="_self">Home</a>
+      <a href="index.html" target="_self">Listen Live</a>
       <a class="current"
-         href="https://officiallythejoker.github.io/chaos-frequency-player/discover-artists.html"
-         target="_top">Artists</a>
-      <a href="https://officiallythejoker.github.io/chaos-frequency-player/submit.html"
-         target="_top">Submit Music</a>
+         href="discover-artists.html"
+         target="_self">Artists</a>
+      <a href="submit.html"
+         target="_self">Submit Music</a>
       <a class="nav-submit"
-         href="https://officiallythejoker.github.io/chaos-frequency-player/submit.html"
-         target="_top">Get Heard</a>
+         href="submit.html"
+         target="_self">Get Heard</a>
     </nav>
   </header>
 
@@ -589,14 +589,14 @@
 
         <div class="hero-actions">
           <a class="button button-primary"
-             href="https://officiallythejoker.github.io/chaos-frequency-player/"
-             target="_top">
+             href="index.html"
+             target="_self">
             ▶ Return to Listen Live
           </a>
 
           <a class="button button-secondary"
-             href="https://officiallythejoker.github.io/chaos-frequency-player/submit.html"
-             target="_top">
+             href="submit.html"
+             target="_self">
             Submit Your Music
           </a>
         </div>
@@ -646,8 +646,8 @@
       </p>
 
       <a class="button button-primary"
-         href="https://officiallythejoker.github.io/chaos-frequency-player/submit.html"
-         target="_top">
+         href="submit.html"
+         target="_self">
         Submit Your Music
       </a>
     </section>
@@ -660,10 +660,10 @@
       </div>
 
       <div class="footer-links">
-        <a href="https://officiallythejoker.github.io/chaos-frequency-player/homepage.html" target="_top">Home</a>
-        <a href="https://officiallythejoker.github.io/chaos-frequency-player/" target="_top">Listen Live</a>
-        <a href="https://officiallythejoker.github.io/chaos-frequency-player/discover-artists.html" target="_top">Artists</a>
-        <a href="https://officiallythejoker.github.io/chaos-frequency-player/submit.html" target="_top">Submit Music</a>
+        <a href="homepage.html" target="_self">Home</a>
+        <a href="index.html" target="_self">Listen Live</a>
+        <a href="discover-artists.html" target="_self">Artists</a>
+        <a href="submit.html" target="_self">Submit Music</a>
       </div>
     </div>
 
@@ -677,7 +677,7 @@
       "https://chaos-frequency-production.up.railway.app";
 
     const PROFILE_BASE =
-      "https://officiallythejoker.github.io/chaos-frequency-player/artist.html";
+      "index.htmlartist.html";
 
     const artistGrid = document.getElementById("artistGrid");
     const artistSearch = document.getElementById("artistSearch");
@@ -799,7 +799,7 @@
       );
 
       profileLink.href = `${PROFILE_BASE}?id=${id}`;
-      profileLink.target = "_top";
+      profileLink.target = "_self";
       profileLink.rel = "noopener";
 
       info.append(

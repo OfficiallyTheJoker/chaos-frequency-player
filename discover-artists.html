@@ -290,42 +290,30 @@
 
     .artist-cover {
       position: relative;
-      height: 155px;
-      display: grid;
-      place-items: center;
+      width: 100%;
+      height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
       background:
-        radial-gradient(circle at 50% 40%, rgba(133,41,207,.35), transparent 55%),
+        radial-gradient(circle at 50% 40%, rgba(133,41,207,.25), transparent 55%),
         linear-gradient(135deg, #20202C, #101017);
     }
 
-    .artist-cover::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(transparent 55%, rgba(9,9,13,.5));
-      pointer-events: none;
-    }
-
     .artist-cover img {
-      position: relative;
-      z-index: 1;
       display: block;
       width: 100%;
       height: 100%;
       object-fit: contain;
-      object-position: center center;
-      background: #101017;
+      object-position: center;
+      flex: 0 0 auto;
     }
 
     .artist-placeholder {
       color: rgba(57,211,83,.8);
       font-size: 45px;
       font-weight: 900;
-    }
-
-    .artist-placeholder[hidden] {
-      display: none;
     }
 
     .verified {
@@ -336,7 +324,7 @@
       padding: 5px 9px;
       border: 1px solid rgba(57,211,83,.5);
       border-radius: 3px;
-      background: rgba(9,9,13,.85);
+      background: rgba(9,9,13,.9);
       color: var(--green);
       font-size: 9px;
       font-weight: 900;
@@ -521,7 +509,7 @@
       .directory { padding: 45px 6% 60px; }
 
       .artist-grid { grid-template-columns: 1fr; }
-      .artist-cover { height: 185px; }
+      .artist-cover { height: 320px; }
 
       .footer-inner {
         align-items: flex-start;
@@ -673,14 +661,131 @@
     document.getElementById("year").textContent =
       new Date().getFullYear();
 
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[character]);
+    function createElement(tag, className, text) {
+      const element = document.createElement(tag);
+
+      if (className) {
+        element.className = className;
+      }
+
+      if (text !== undefined && text !== null) {
+        element.textContent = String(text);
+      }
+
+      return element;
+    }
+
+    function showMessage(title, description) {
+      const message = createElement("div", "message");
+      const heading = createElement("strong", "", title);
+      const copy = createElement("div", "", description);
+
+      message.append(heading, copy);
+      artistGrid.replaceChildren(message);
+    }
+
+    function createLoadingMessage() {
+      const message = createElement("div", "message");
+      const spinner = createElement("div", "loading-indicator");
+      const copy = createElement(
+        "div",
+        "",
+        "Loading the artist directory..."
+      );
+
+      message.append(spinner, copy);
+      artistGrid.replaceChildren(message);
+    }
+
+    function createArtistCard(artist) {
+      const id = encodeURIComponent(String(artist.id));
+      const name = artist.artist_name || "Independent Artist";
+      const genre = artist.genre || "Independent";
+      const country = artist.country || "Worldwide";
+      const bio = artist.bio ||
+        "Discover this independent artist and explore their music.";
+
+      const trackCount = Number(artist.active_track_count) || 0;
+
+      const card = createElement("article", "artist-card");
+
+      const cover = createElement("div", "artist-cover");
+
+      const image = document.createElement("img");
+      image.alt = `${name} profile photo`;
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.src = `${API_BASE}/api/public/artists/${id}/photo`;
+
+      const placeholder = createElement(
+        "div",
+        "artist-placeholder",
+        "CF"
+      );
+
+      placeholder.hidden = true;
+
+      image.addEventListener("error", () => {
+        image.remove();
+        placeholder.hidden = false;
+      }, { once: true });
+
+      cover.append(image, placeholder);
+
+      if (artist.is_verified === true) {
+        const verified = createElement(
+          "div",
+          "verified",
+          "✓ Verified Artist"
+        );
+
+        cover.appendChild(verified);
+      }
+
+      const info = createElement("div", "artist-info");
+
+      const heading = createElement("h3", "artist-name", name);
+
+      const meta = createElement("div", "artist-meta");
+
+      meta.append(
+        createElement("span", "artist-tag", genre),
+        createElement("span", "artist-tag", country)
+      );
+
+      const biography = createElement(
+        "p",
+        "artist-bio",
+        bio
+      );
+
+      const stats = createElement(
+        "div",
+        "artist-stats",
+        `${trackCount} active ${trackCount === 1 ? "track" : "tracks"}`
+      );
+
+      const profileLink = createElement(
+        "a",
+        "artist-link",
+        "View Artist Profile →"
+      );
+
+      profileLink.href = `${PROFILE_BASE}?id=${id}`;
+      profileLink.target = "_top";
+      profileLink.rel = "noopener";
+
+      info.append(
+        heading,
+        meta,
+        biography,
+        stats,
+        profileLink
+      );
+
+      card.append(cover, info);
+
+      return card;
     }
 
     function renderArtists() {
@@ -701,91 +806,39 @@
         `${filtered.length} ${filtered.length === 1 ? "ARTIST" : "ARTISTS"}`;
 
       if (!filtered.length) {
-        artistGrid.innerHTML = `
-          <div class="message">
-            <strong>No artists found.</strong>
-            Try another search or check back as the network grows.
-          </div>
-        `;
+        showMessage(
+          "No artists found.",
+          "Try another search or check back as the network grows."
+        );
         return;
       }
 
-      artistGrid.innerHTML = filtered.map(artist => {
-        const id = encodeURIComponent(String(artist.id));
-        const name = escapeHTML(artist.artist_name || "Independent Artist");
-        const genre = escapeHTML(artist.genre || "Independent");
-        const country = escapeHTML(artist.country || "Worldwide");
-        const bio = escapeHTML(
-          artist.bio || "Discover this independent artist and explore their music."
-        );
-        const trackCount = Number(artist.active_track_count) || 0;
+      const fragment = document.createDocumentFragment();
 
-        const verified = artist.is_verified === true
-          ? `<div class="verified">✓ Verified Artist</div>`
-          : "";
+      filtered.forEach(artist => {
+        fragment.appendChild(createArtistCard(artist));
+      });
 
-        const imageURL =
-          `${API_BASE}/api/public/artists/${id}/photo`;
-
-        const image = `
-          <img
-            src="${imageURL}"
-            alt="${name} profile photo"
-            loading="lazy"
-            onerror="this.hidden=true;this.nextElementSibling.hidden=false">
-
-          <div class="artist-placeholder" hidden>CF</div>
-        `;
-
-        return `
-          <article class="artist-card">
-            <div class="artist-cover">
-              ${image}
-              ${verified}
-            </div>
-
-            <div class="artist-info">
-              <h3 class="artist-name">${name}</h3>
-
-              <div class="artist-meta">
-                <span class="artist-tag">${genre}</span>
-                <span class="artist-tag">${country}</span>
-              </div>
-
-              <p class="artist-bio">${bio}</p>
-
-              <div class="artist-stats">
-                ${trackCount} active ${trackCount === 1 ? "track" : "tracks"}
-              </div>
-
-              <a class="artist-link"
-                 href="${PROFILE_BASE}?id=${id}"
-                 target="_top">
-                View Artist Profile →
-              </a>
-            </div>
-          </article>
-        `;
-      }).join("");
+      artistGrid.replaceChildren(fragment);
     }
 
     async function loadArtists() {
-      artistGrid.innerHTML = `
-        <div class="message">
-          <div class="loading-indicator"></div>
-          Loading the artist directory...
-        </div>
-      `;
+      createLoadingMessage();
 
       try {
-        const response = await fetch(`${API_BASE}/api/public/artists`, {
-          method: "GET",
-          headers: { "Accept": "application/json" },
-          cache: "no-store"
-        });
+        const response = await fetch(
+          `${API_BASE}/api/public/artists`,
+          {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            cache: "no-store"
+          }
+        );
 
         if (!response.ok) {
-          throw new Error(`Directory request failed (${response.status}).`);
+          throw new Error(
+            `Directory request failed (${response.status}).`
+          );
         }
 
         const data = await response.json();
@@ -813,18 +866,30 @@
 
         artistCount.textContent = "DIRECTORY UNAVAILABLE";
 
-        artistGrid.innerHTML = `
-          <div class="message">
-            <strong>We couldn't load the artist directory.</strong>
-            Please try again in a moment.
-            <br><br>
-            <button class="button button-secondary"
-                    type="button"
-                    onclick="loadArtists()">
-              Try Again
-            </button>
-          </div>
-        `;
+        const message = createElement("div", "message");
+        const heading = createElement(
+          "strong",
+          "",
+          "We couldn't load the artist directory."
+        );
+
+        const copy = createElement(
+          "p",
+          "",
+          "Please try again in a moment."
+        );
+
+        const retry = createElement(
+          "button",
+          "button button-secondary",
+          "Try Again"
+        );
+
+        retry.type = "button";
+        retry.addEventListener("click", loadArtists);
+
+        message.append(heading, copy, retry);
+        artistGrid.replaceChildren(message);
       }
     }
 

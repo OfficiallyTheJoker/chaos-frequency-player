@@ -1,0 +1,357 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090D">
+  <title>CHAOS FREQUENCY | The Sound of Controlled Chaos</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    html {
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: #09090D;
+      color: #F4F4F5;
+      font-family: Arial, sans-serif;
+      display: block;
+      padding: 24px 16px;
+    }
+
+    .player {
+      display: block;
+      width: min(100%, 520px);
+      min-width: 0;
+      max-width: 520px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 36px 25px;
+      border: 1px solid #292934;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #171720, #0D0D13);
+      box-shadow: 0 0 45px rgba(57, 211, 83, 0.09);
+    }
+
+    .station-art {
+      display: block;
+      width: min(100%, 360px);
+      max-height: 300px;
+      object-fit: contain;
+      margin: 0 auto 24px;
+      filter: drop-shadow(0 12px 30px rgba(0,0,0,.4));
+    }
+
+    .signal {
+      color: #39D353;
+      letter-spacing: 5px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    h1 {
+      margin: 18px 0 8px;
+      font-size: clamp(30px, 8vw, 43px);
+      letter-spacing: 2px;
+    }
+
+    h1 span { color: #39D353; }
+
+    .slogan {
+      color: #A5A5B0;
+      font-size: 14px;
+      letter-spacing: 1px;
+    }
+
+    .player-nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 22px 0 4px;
+    }
+
+    .player-nav a {
+      display: inline-block;
+      padding: 10px 17px;
+      border: 1px solid #393944;
+      border-radius: 30px;
+      color: #C6C6CE;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: bold;
+      transition: border-color .2s, color .2s, background .2s;
+    }
+
+    .player-nav a:hover,
+    .player-nav a:focus-visible {
+      border-color: #39D353;
+      color: #39D353;
+      outline: none;
+    }
+
+    .divider {
+      height: 2px;
+      width: 70px;
+      margin: 28px auto;
+      background: #8529CF;
+    }
+
+    .status {
+      color: #A5A5B0;
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+
+    .status::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #777;
+      margin-right: 8px;
+    }
+
+    .status.live::before {
+      background: #39D353;
+      box-shadow: 0 0 10px #39D353;
+    }
+
+    button {
+      border: none;
+      border-radius: 50px;
+      padding: 17px 38px;
+      background: #39D353;
+      color: #09090D;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:active { transform: scale(.97); }
+
+    .now-playing {
+      margin: 28px auto 8px;
+      padding: 18px 14px;
+      border: 1px solid #292934;
+      border-radius: 12px;
+      background: rgba(9, 9, 13, 0.65);
+    }
+
+    .now-playing-label {
+      color: #39D353;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 3px;
+      margin-bottom: 9px;
+    }
+
+    #trackTitle {
+      color: #F4F4F5;
+      font-size: 16px;
+      font-weight: bold;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .volume {
+      margin: 24px auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #A5A5B0;
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      width: 150px;
+      accent-color: #39D353;
+    }
+
+    .message {
+      min-height: 20px;
+      color: #B7B7C2;
+      font-size: 12px;
+      margin-top: 16px;
+    }
+
+    .site-footer {
+      display: block;
+      width: min(100%, 520px);
+      min-width: 0;
+      max-width: 520px;
+      margin: 24px auto 0;
+      padding: 18px 8px;
+      border-top: 1px solid rgba(198,198,206,.18);
+      color: #777783;
+      font-size: 12px;
+      line-height: 1.9;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .site-footer strong { color: #8529CF; }
+    .site-footer a {
+      color: #C6C6CE;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 16px 10px; }
+      .player { padding: 26px 16px; }
+      .player-nav { gap: 8px; }
+      .player-nav a { padding: 9px 12px; font-size: 12px; }
+      .volume { flex-wrap: wrap; }
+    }
+
+  </style>
+</head>
+
+<body>
+  <main class="player">
+    <img class="station-art" src="assets/68477C59-8830-4902-8A9B-108C7AABB575.png" alt="CHAOS FREQUENCY station artwork" fetchpriority="high">
+
+    <div class="signal">● WORLDWIDE RADIO</div>
+
+    <h1>CHAOS <span>FREQUENCY</span></h1>
+    <div class="slogan">THE SOUND OF CONTROLLED CHAOS</div>
+
+    <nav class="player-nav" aria-label="CHAOS FREQUENCY navigation">
+      <a href="discover-artists.html" target="_self">DISCOVER ARTISTS</a>
+      <a href="submit.html" target="_self">SUBMIT MUSIC</a>
+          <a href="artist-portal.html" target="_self" aria-label="Artist Portal">Artist Portal</a>
+    </nav>
+
+    <div class="divider"></div>
+
+    <div id="status" class="status">STREAM STANDBY</div>
+
+    <button id="playButton" type="button">▶ LISTEN LIVE</button>
+
+    <section class="now-playing" aria-live="polite">
+      <div class="now-playing-label">NOW PLAYING</div>
+      <div id="trackTitle">Connecting to station...</div>
+    </section>
+
+    <div class="volume">
+      <label for="volume">VOLUME</label>
+      <input id="volume" type="range" min="0" max="1"
+        step="0.01" value="0.8">
+    </div>
+
+    <div id="message" class="message">
+      Press Listen Live to tune in.
+    </div>
+
+    <audio id="radio" preload="none">
+      <source
+        src="https://stream.myradiostation.online/8066/stream"
+        type="audio/mpeg">
+    </audio>
+
+  </main>
+
+  <script>
+    const radio = document.getElementById("radio");
+    const playButton = document.getElementById("playButton");
+    const status = document.getElementById("status");
+    const message = document.getElementById("message");
+    const volume = document.getElementById("volume");
+    const trackTitle = document.getElementById("trackTitle");
+
+    const NOW_PLAYING_URL =
+      "https://chaos-frequency-production.up.railway.app/api/now-playing";
+
+    radio.volume = 0.8;
+
+    async function updateNowPlaying() {
+      try {
+        const response = await fetch(NOW_PLAYING_URL, {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error("Metadata unavailable");
+        }
+
+        const data = await response.json();
+
+        trackTitle.textContent =
+          data.title || "Waiting for the next track...";
+      } catch (error) {
+        trackTitle.textContent = "Station information temporarily unavailable";
+      }
+    }
+
+    updateNowPlaying();
+    setInterval(updateNowPlaying, 15000);
+
+    playButton.addEventListener("click", async () => {
+      if (radio.paused) {
+        message.textContent = "Connecting to CHAOS FREQUENCY...";
+
+        try {
+          await radio.play();
+        } catch (error) {
+          message.textContent =
+            "Unable to connect. Please try again.";
+        }
+      } else {
+        radio.pause();
+      }
+    });
+
+    volume.addEventListener("input", () => {
+      radio.volume = Number(volume.value);
+    });
+
+    radio.addEventListener("playing", () => {
+      status.textContent = "ON AIR";
+      status.classList.add("live");
+      playButton.textContent = "Ⅱ PAUSE";
+      message.textContent = "You're listening to CHAOS FREQUENCY.";
+    });
+
+    radio.addEventListener("pause", () => {
+      status.textContent = "STREAM PAUSED";
+      status.classList.remove("live");
+      playButton.textContent = "▶ LISTEN LIVE";
+    });
+
+    radio.addEventListener("waiting", () => {
+      message.textContent = "Buffering stream...";
+    });
+
+    radio.addEventListener("error", () => {
+      status.textContent = "STREAM UNAVAILABLE";
+      status.classList.remove("live");
+      playButton.textContent = "▶ TRY AGAIN";
+      message.textContent =
+        "The stream could not be reached. Please try again.";
+    });
+  </script>
+
+  <footer class="site-footer">
+    <strong>CHAOS FREQUENCY</strong><br>
+    Worldwide Independent Music Broadcasting Network<br>
+    Founded by OfficiallyTheJoker<br>
+    <a href="compensation.html" target="_self">Artist Compensation Policy</a>
+    <span aria-hidden="true"> | </span>
+    <a href="contact.html" target="_self">Contact CHAOS FREQUENCY</a><br>
+    <a href="privacy.html" target="_self">Privacy Policy</a>
+    <span aria-hidden="true"> | </span>
+    <a href="terms.html" target="_self">Terms of Service</a>
+  </footer>
+</body>
+</html>

@@ -10,21 +10,28 @@
   <style>
     * { box-sizing: border-box; }
 
+    html {
+      width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
       background: #09090D;
       color: #F4F4F5;
       font-family: Arial, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
+      display: block;
+      padding: 24px 16px;
     }
 
     .player {
       width: 100%;
       max-width: 520px;
+      margin: 0 auto;
       text-align: center;
       padding: 36px 25px;
       border: 1px solid #292934;
@@ -178,10 +185,28 @@
     }
 
     footer {
+      width: 100%;
+      max-width: 100%;
+      overflow-wrap: anywhere;
       margin-top: 35px;
       color: #777783;
       font-size: 11px;
       line-height: 1.8;
+    }
+
+    body > footer {
+      margin: 24px auto 0;
+      padding: 18px 8px;
+      text-align: center;
+      border-top: 1px solid rgba(198,198,206,.18);
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 16px 10px; }
+      .player { padding: 26px 16px; }
+      .player-nav { gap: 8px; }
+      .player-nav a { padding: 9px 12px; font-size: 12px; }
+      .volume { flex-wrap: wrap; }
     }
 
     footer strong { color: #8529CF; }

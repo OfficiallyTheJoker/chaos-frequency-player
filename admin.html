@@ -57,6 +57,56 @@
       margin-bottom: 20px;
     }
 
+    .collapsible-panel > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .collapsible-panel > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .collapsible-panel > summary h2 {
+      margin: 0;
+      line-height: 1.35;
+    }
+
+    .collapsible-panel > summary::after {
+      content: "+";
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--green);
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .collapsible-panel[open] > summary {
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .collapsible-panel[open] > summary::after {
+      content: "−";
+    }
+
+    .collapsible-panel > summary:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 5px;
+      border-radius: 4px;
+    }
+
     h2 {
       color: var(--green);
       font-size: 19px;
@@ -438,8 +488,8 @@
   </div>
 </header>
 
-<section class="panel">
-  <h2>API Connection</h2>
+<details class="panel collapsible-panel" open>
+  <summary><h2>API Connection</h2></summary>
 
   <label for="apiUrl">Backend API URL</label>
   <input
@@ -463,10 +513,10 @@
   </div>
 
   <div id="connectionStatus" class="status">Not connected.</div>
-</section>
+</details>
 
-<section class="panel">
-  <h2>Artist Account Management</h2>
+<details class="panel collapsible-panel">
+  <summary><h2>Artist Account Management</h2></summary>
 
   <p class="section-note">
     Review new artist registrations and control account access.
@@ -501,10 +551,10 @@
   <div id="accounts">
     <p class="status">Connect to the backend to load artist accounts.</p>
   </div>
-</section>
+</details>
 
-<section class="panel">
-  <h2>Submission Management</h2>
+<details class="panel collapsible-panel">
+  <summary><h2>Submission Management</h2></summary>
 
   <p class="section-note">
     Every submission must have a recorded acceptance of the current
@@ -520,10 +570,10 @@
   <div id="submissions">
     <p class="status">Connect to the backend to load submissions.</p>
   </div>
-</section>
+</details>
 
-<section class="panel">
-  <h2>Approved Track Library</h2>
+<details class="panel collapsible-panel">
+  <summary><h2>Approved Track Library</h2></summary>
 
   <p class="section-note">
     Search approved tracks, review their clearance status, and control
@@ -573,10 +623,10 @@
   <div id="tracks">
     <p class="status">Connect to the backend to load tracks.</p>
   </div>
-</section>
+</details>
 
-<section class="panel">
-  <h2>Station Delivery Monitor</h2>
+<details class="panel collapsible-panel">
+  <summary><h2>Station Delivery Monitor</h2></summary>
 
   <p class="section-note">
     Monitor approved tracks being delivered to the CHAOS FREQUENCY
@@ -605,7 +655,7 @@
   <div id="deliveries">
     <p class="status">Connect to the backend to load station deliveries.</p>
   </div>
-</section>
+</details>
 
 <script>
   let apiBase = "";

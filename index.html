@@ -29,7 +29,9 @@
     }
 
     .player {
-      width: 100%;
+      display: block;
+      width: min(100%, 520px);
+      min-width: 0;
       max-width: 520px;
       margin: 0 auto;
       text-align: center;
@@ -184,21 +186,25 @@
       margin-top: 16px;
     }
 
-    footer {
-      width: 100%;
-      max-width: 100%;
-      overflow-wrap: anywhere;
-      margin-top: 35px;
-      color: #777783;
-      font-size: 11px;
-      line-height: 1.8;
-    }
-
-    body > footer {
+    .site-footer {
+      display: block;
+      width: min(100%, 520px);
+      min-width: 0;
+      max-width: 520px;
       margin: 24px auto 0;
       padding: 18px 8px;
-      text-align: center;
       border-top: 1px solid rgba(198,198,206,.18);
+      color: #777783;
+      font-size: 12px;
+      line-height: 1.9;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .site-footer strong { color: #8529CF; }
+    .site-footer a {
+      color: #C6C6CE;
+      text-decoration: underline;
     }
 
     @media (max-width: 560px) {
@@ -209,7 +215,6 @@
       .volume { flex-wrap: wrap; }
     }
 
-    footer strong { color: #8529CF; }
   </style>
 </head>
 
@@ -255,11 +260,6 @@
         type="audio/mpeg">
     </audio>
 
-    <footer>
-      <strong>CHAOS FREQUENCY</strong><br>
-      Worldwide Independent Music Broadcasting Network<br>
-      Founded by OfficiallyTheJoker
-    </footer>
   </main>
 
   <script>
@@ -347,6 +347,17 @@
   <br><a href="privacy.html" target="_self" style="color:#C6C6CE;text-decoration:underline;">Privacy Policy</a>
 </footer>
 
-<footer style="padding:22px 16px;text-align:center;border-top:1px solid rgba(198,198,206,.18);margin-top:32px;font-size:13px;"><a href="terms.html" target="_self" style="color:#C6C6CE;text-decoration:underline;">Terms of Service</a></footer>
+
+  <footer class="site-footer">
+    <strong>CHAOS FREQUENCY</strong><br>
+    Worldwide Independent Music Broadcasting Network<br>
+    Founded by OfficiallyTheJoker<br>
+    <a href="compensation.html" target="_self">Artist Compensation Policy</a>
+    <span aria-hidden="true"> | </span>
+    <a href="contact.html" target="_self">Contact CHAOS FREQUENCY</a><br>
+    <a href="privacy.html" target="_self">Privacy Policy</a>
+    <span aria-hidden="true"> | </span>
+    <a href="terms.html" target="_self">Terms of Service</a>
+  </footer>
 </body>
 </html>

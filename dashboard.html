@@ -190,6 +190,27 @@
     <div id="profiles"></div>
   </section>
 
+  <section class="card" id="createProfileCard" hidden>
+    <h2>Create Your Second Artist Profile</h2>
+    <p class="empty">This creates another public artist identity under your existing login. Your account, password, and dashboard stay the same, while music and profile details remain attached to the artist name you select.</p>
+    <form id="createProfileForm">
+      <label for="secondArtistName">Second Artist / Stage Name</label>
+      <input id="secondArtistName" type="text" maxlength="200" required placeholder="Your second artist name">
+
+      <label for="secondCountry">Country</label>
+      <input id="secondCountry" type="text" maxlength="100" required placeholder="United States">
+
+      <label for="secondGenre">Primary Music Genre</label>
+      <input id="secondGenre" type="text" maxlength="150" required placeholder="Genre or style">
+
+      <label for="secondWebsite">Official Website (optional)</label>
+      <input id="secondWebsite" type="url" maxlength="2048" placeholder="https://example.com">
+
+      <button id="createProfileSubmit" type="submit">CREATE SECOND ARTIST PROFILE</button>
+      <button id="cancelCreateProfile" class="secondary-button" type="button">CANCEL</button>
+    </form>
+  </section>
+
   <section class="card" id="editorCard">
     <h2>Edit Artist Profile</h2>
     <p class="empty">Update the information listeners will see on your public artist profile.</p>
@@ -663,6 +684,19 @@ Spotify: https://..."></textarea>
           }
         } catch (error) {}
       }
+      if (profiles.length < 2) {
+        const createButton = document.createElement("button");
+        createButton.type = "button";
+        createButton.className = "secondary-button";
+        createButton.textContent = "CREATE SECOND ARTIST PROFILE";
+        createButton.addEventListener("click", () => {
+          document.getElementById("createProfileCard").hidden = false;
+          document.getElementById("secondArtistName").focus();
+          window.scrollTo({ top: document.getElementById("createProfileCard").offsetTop - 20, behavior: "smooth" });
+        });
+        card.appendChild(createButton);
+      }
+
       container.appendChild(card);
     });
   }
@@ -986,6 +1020,65 @@ Spotify: https://..."></textarea>
       );
     }
   }
+
+  const createProfileForm = document.getElementById("createProfileForm");
+  const createProfileCard = document.getElementById("createProfileCard");
+  const createProfileSubmit = document.getElementById("createProfileSubmit");
+
+  document.getElementById("cancelCreateProfile").addEventListener("click", () => {
+    createProfileForm.reset();
+    createProfileCard.hidden = true;
+    clearMessage();
+  });
+
+  createProfileForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (artistProfiles.length >= 2) {
+      showMessage("Your account already has two artist profiles.", "error");
+      return;
+    }
+
+    createProfileSubmit.disabled = true;
+    createProfileSubmit.textContent = "CREATING PROFILE...";
+
+    try {
+      const response = await fetch(`${API_URL}/profiles`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${sessionToken}`
+        },
+        body: JSON.stringify({
+          artistName: document.getElementById("secondArtistName").value.trim(),
+          country: document.getElementById("secondCountry").value.trim(),
+          genre: document.getElementById("secondGenre").value.trim(),
+          websiteUrl: document.getElementById("secondWebsite").value.trim()
+        })
+      });
+
+      const data = await response.json();
+
+      if (response.status === 401 || response.status === 403) {
+        clearSession();
+        return;
+      }
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to create your second artist profile.");
+      }
+
+      createProfileForm.reset();
+      createProfileCard.hidden = true;
+      showMessage("Your second artist profile has been created and linked to your existing account.", "success");
+      await loadDashboard(data.profile.artist_id);
+    } catch (error) {
+      showMessage(error.message === "Failed to fetch"
+        ? "Unable to connect to the artist account service. Please try again."
+        : error.message, "error");
+    } finally {
+      createProfileSubmit.disabled = false;
+      createProfileSubmit.textContent = "CREATE SECOND ARTIST PROFILE";
+    }
+  });
 
   submitMusicButton.addEventListener("click", () => {
     if (!selectedArtistId) {

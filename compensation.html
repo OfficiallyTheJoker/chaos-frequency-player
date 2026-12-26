@@ -33,6 +33,20 @@
 main { width: min(100% - 32px, 900px); margin-inline: auto; }
 main > .brand, main > h1, main > .tagline { text-align: center; margin-left: auto; margin-right: auto; }
 
+
+/* Google Sites embed: remove unused page-height and post-footer space */
+html, body {
+  height: auto !important;
+  min-height: 0 !important;
+}
+body {
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+footer, .site-footer {
+  margin-bottom: 0 !important;
+}
+
 </style>
 </head>
 <body>

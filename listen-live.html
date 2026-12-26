@@ -344,6 +344,72 @@ footer, .site-footer {
       .now-playing { padding-left: 9px; padding-right: 9px; }
     }
 
+
+    
+    /* CHAOS FREQUENCY jester-inspired Now Playing frame */
+    .now-playing {
+      position: relative;
+      isolation: isolate;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      background:
+        linear-gradient(#0D0D13, #0D0D13) padding-box,
+        linear-gradient(135deg, #39D353 0%, #8529CF 28%, #39D353 52%, #8529CF 76%, #39D353 100%) border-box;
+      box-shadow:
+        0 0 0 3px rgba(133,41,207,.12),
+        0 0 24px rgba(57,211,83,.13),
+        inset 0 0 22px rgba(133,41,207,.08);
+    }
+    .now-playing::before,
+    .now-playing::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      left: 9px;
+      right: 9px;
+      height: 8px;
+      border-radius: 3px;
+      background: repeating-linear-gradient(
+        135deg,
+        #39D353 0 7px,
+        #15151D 7px 14px,
+        #8529CF 14px 21px,
+        #15151D 21px 28px
+      );
+      opacity: .95;
+    }
+    .now-playing::before { top: 5px; }
+    .now-playing::after { bottom: 5px; }
+    .now-playing-label {
+      position: relative;
+      display: inline-block;
+      padding: 4px 13px;
+      border: 1px solid rgba(57,211,83,.45);
+      border-radius: 4px;
+      background: linear-gradient(90deg, rgba(57,211,83,.12), rgba(133,41,207,.18));
+      text-shadow: 0 0 12px rgba(57,211,83,.35);
+    }
+    #trackTitle {
+      padding: 8px 2px 3px;
+      text-shadow: 0 0 16px rgba(133,41,207,.22);
+    }
+    @media (max-width: 600px) {
+      .now-playing {
+        border-radius: 12px;
+        box-shadow:
+          0 0 0 2px rgba(133,41,207,.12),
+          0 0 19px rgba(57,211,83,.15),
+          inset 0 0 18px rgba(133,41,207,.08);
+      }
+      .now-playing::before,
+      .now-playing::after {
+        left: 7px;
+        right: 7px;
+        height: 7px;
+      }
+      .now-playing-label { padding: 4px 10px; }
+    }
+
 </style>
 </head>
 

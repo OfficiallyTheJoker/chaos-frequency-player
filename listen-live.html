@@ -235,6 +235,115 @@ footer, .site-footer {
   margin-bottom: 0 !important;
 }
 
+
+    
+    /* Mobile-only player refinements; desktop layout and stream logic remain unchanged. */
+    @media (max-width: 600px) {
+      body {
+        padding: 12px 8px 0 !important;
+      }
+      .player {
+        width: 100%;
+        max-width: 520px;
+        padding: 22px 14px;
+        border-radius: 15px;
+      }
+      .station-art {
+        width: min(78vw, 270px);
+        max-height: 230px;
+        margin-bottom: 17px;
+      }
+      .signal {
+        font-size: 10px;
+        letter-spacing: 3px;
+        line-height: 1.5;
+      }
+      h1 {
+        margin: 13px 0 7px;
+        font-size: clamp(27px, 8vw, 36px);
+        line-height: 1.12;
+        letter-spacing: 1px;
+        overflow-wrap: anywhere;
+      }
+      .slogan {
+        font-size: 11px;
+        line-height: 1.6;
+        letter-spacing: .7px;
+      }
+      .player-nav {
+        gap: 8px;
+        margin-top: 18px;
+      }
+      .player-nav a {
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 12px;
+        font-size: 11px;
+        line-height: 1.3;
+      }
+      .divider {
+        margin: 21px auto;
+      }
+      .status {
+        margin-bottom: 17px;
+        font-size: 12px;
+      }
+      #playButton {
+        width: 100%;
+        min-height: 54px;
+        padding: 15px 18px;
+        font-size: 15px;
+      }
+      .now-playing {
+        margin: 21px auto 8px;
+        padding: 16px 12px;
+      }
+      .now-playing-label {
+        font-size: 10px;
+        letter-spacing: 2.5px;
+      }
+      #trackTitle {
+        font-size: 15px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+      .volume {
+        gap: 10px;
+        margin: 20px auto 8px;
+        font-size: 12px;
+      }
+      input[type="range"] {
+        width: min(58vw, 190px);
+        min-height: 34px;
+        touch-action: pan-y;
+      }
+      .message {
+        min-height: 0;
+        margin-top: 13px;
+        font-size: 12px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+      }
+      .site-footer {
+        width: 100%;
+        margin-top: 16px;
+        padding: 16px 8px;
+        font-size: 11px;
+        line-height: 1.8;
+      }
+    }
+    @media (max-width: 360px) {
+      body { padding-left: 6px !important; padding-right: 6px !important; }
+      .player { padding: 19px 11px; }
+      .player-nav { gap: 7px; }
+      .player-nav a { padding: 9px 10px; font-size: 10px; }
+      h1 { font-size: 27px; letter-spacing: .5px; }
+      .station-art { width: min(76vw, 220px); max-height: 205px; }
+      .now-playing { padding-left: 9px; padding-right: 9px; }
+    }
+
 </style>
 </head>
 

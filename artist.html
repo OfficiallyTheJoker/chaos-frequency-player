@@ -238,6 +238,38 @@ main > header .brand, main > header .slogan { display: block; text-align: center
 html, body { height:auto !important; min-height:0 !important; }
 body { padding-bottom:0 !important; margin-bottom:0 !important; }
 footer, .site-footer { margin-bottom:0 !important; }
+
+/* Mobile profile layout — preserve desktop presentation and profile logic */
+@media (max-width: 600px) {
+  body { padding: 14px 4% 12px; }
+  .container { width: 100%; }
+  .site-nav { gap: 8px 12px !important; padding: 10px 8px !important; }
+  .site-nav a { display:inline-flex; align-items:center; min-height:40px; font-size:10px; }
+  main > header { margin-bottom:20px; }
+  .brand { font-size:21px; letter-spacing:1.5px; }
+  .profile { padding:22px 16px; border-radius:14px; }
+  .avatar { width: min(38vw, 132px); height:min(38vw,132px); }
+  .artist-heading { gap:8px; }
+  h1 { font-size:clamp(23px,7vw,30px); line-height:1.15; }
+  .verification-badge { font-size:10px; padding:6px 9px; }
+  .genre { font-size:12px; padding:7px 12px; }
+  .bio { font-size:14px; line-height:1.7; overflow-wrap:anywhere; }
+  .links { gap:9px; }
+  .links a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; max-width:100%; font-size:13px; }
+  .tracks { margin-top:16px; padding:18px 16px; border-radius:14px; }
+  .track-title { overflow-wrap:anywhere; }
+  footer { margin-top:22px; overflow-wrap:anywhere; }
+}
+@media (max-width: 360px) {
+  body { padding-left:3%; padding-right:3%; }
+  .profile { padding:18px 12px; }
+  .tracks { padding:16px 12px; }
+  .site-nav { gap:6px 9px !important; }
+  .site-nav a { font-size:9px; }
+  .links { flex-direction:column; }
+  .links a { width:100%; }
+}
+
 </style>
 </head>
 

@@ -551,7 +551,59 @@
         flex-direction: column;
       }
     }
-  </style>
+  
+/* CHAOS FREQUENCY responsive desktop header and hero alignment */
+.topbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 28px;
+  flex-wrap: wrap;
+}
+.topbar .brand { flex: 0 1 auto; min-width: 0; }
+.topbar .nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1 1 480px;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 34%);
+  align-items: center;
+  gap: clamp(24px, 4vw, 52px);
+  padding: clamp(48px, 6vw, 82px) clamp(24px, 6vw, 80px);
+  min-height: 0;
+}
+.hero-content { min-width: 0; width: 100%; }
+.hero h1 { max-width: 100%; }
+.hero-art {
+  display: block;
+  width: 100%;
+  max-width: 390px;
+  max-height: 390px;
+  height: auto;
+  object-fit: contain;
+  justify-self: center;
+  align-self: center;
+}
+@media (max-width: 900px) {
+  .topbar { align-items: flex-start; flex-direction: column; }
+  .topbar .nav { justify-content: flex-start; flex-basis: auto; width: 100%; }
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(190px, 32%); gap: 24px; }
+}
+@media (max-width: 680px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 26px; padding: 48px 6% 42px; }
+  .hero-content { text-align: left; }
+  .hero-art { width: min(72vw, 300px); max-height: 300px; }
+  .hero-actions { justify-content: flex-start; }
+}
+
+</style>
 </head>
 
 <body>

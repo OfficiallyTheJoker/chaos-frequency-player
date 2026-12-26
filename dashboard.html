@@ -190,6 +190,63 @@ main > header .signal, main > header h1, main > header .subtitle { margin-left: 
 html, body { height:auto !important; min-height:0 !important; }
 body { padding-bottom:0 !important; margin-bottom:0 !important; }
 footer, .site-footer { margin-bottom:0 !important; }
+
+/* Mobile-only dashboard refinements; desktop layout remains unchanged. */
+@media (max-width: 600px) {
+  body { padding: 10px 10px 0; }
+  .container { width: 100%; max-width: 100%; margin: 14px auto 0; }
+  main > header { margin-bottom: 20px; padding: 0 4px; }
+  .signal { font-size: 10px; letter-spacing: 2.5px; }
+  h1 { font-size: clamp(23px, 7vw, 29px); line-height: 1.2; overflow-wrap: anywhere; }
+  .subtitle { font-size: 13px; line-height: 1.55; }
+  .site-nav { gap: 9px 12px; padding: 11px 8px !important; }
+  .site-nav a { font-size: 11px !important; }
+  .card { margin-bottom: 13px; padding: 16px 14px; border-radius: 12px; }
+  .card h2 { margin-bottom: 13px; font-size: 16px; line-height: 1.35; }
+  .profile { padding: 13px; }
+  .profile h3, .history-item h3 { line-height: 1.35; overflow-wrap: anywhere; }
+  .profile-image { width: 76px; height: 76px; }
+  .photo-area { margin: 14px 0 18px; padding: 13px; }
+  .photo-preview, .photo-placeholder { width: 124px; height: 124px; }
+  label { margin: 13px 0 7px; line-height: 1.4; }
+  input, textarea, select {
+    min-height: 48px;
+    padding: 12px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  textarea { min-height: 112px; }
+  input[type="file"] { min-height: 48px; }
+  button {
+    min-height: 48px;
+    margin-top: 13px;
+    padding: 13px 12px;
+    font-size: 13px;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .message { padding: 12px; margin-bottom: 13px; }
+  .empty, .account-email { line-height: 1.6; overflow-wrap: anywhere; }
+  .history-item { padding: 13px; }
+  .history-item p { overflow-wrap: anywhere; }
+  .history-status { margin: 4px 4px 4px 0; }
+  .authorization-panel, .authorization-agreement { padding: 12px; }
+  .authorization-consent { gap: 9px; line-height: 1.55; }
+  .authorization-consent input { width: 20px; height: 20px; min-height: 20px; }
+  .agreement-text { overflow-wrap: anywhere; }
+  .links { margin-top: 17px; line-height: 1.9; }
+  footer { margin-top: 22px; line-height: 1.7; overflow-wrap: anywhere; }
+  footer[style] { padding: 16px 10px !important; margin-top: 18px !important; font-size: 12px !important; line-height: 1.8; }
+}
+@media (max-width: 360px) {
+  body { padding-left: 7px; padding-right: 7px; }
+  .site-nav { gap: 8px 9px; }
+  .site-nav a { font-size: 10px !important; letter-spacing: .5px !important; }
+  .card { padding: 13px 11px; }
+  .signal { letter-spacing: 2px; }
+}
+
 </style>
 </head>
 <body>

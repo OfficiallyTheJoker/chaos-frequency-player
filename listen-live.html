@@ -505,9 +505,10 @@ footer, .site-footer {
     </section>
 
     <div class="volume">
-      <label for="volume">VOLUME</label>
+      <label id="volumeLabel" for="volume">VOLUME</label>
       <input id="volume" type="range" min="0" max="1"
-        step="0.01" value="0.8">
+        step="0.01" value="0.8" aria-label="Player volume">
+      <span id="volumeValue" aria-live="polite">80%</span>
     </div>
 
     <div id="message" class="message">
@@ -528,12 +529,25 @@ footer, .site-footer {
     const status = document.getElementById("status");
     const message = document.getElementById("message");
     const volume = document.getElementById("volume");
+    const volumeLabel = document.getElementById("volumeLabel");
+    const volumeValue = document.getElementById("volumeValue");
     const trackTitle = document.getElementById("trackTitle");
 
     const NOW_PLAYING_URL =
       "https://chaos-frequency-production.up.railway.app/api/now-playing";
 
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
     radio.volume = 0.8;
+
+    if (isIOS) {
+      volume.disabled = true;
+      volumeLabel.textContent = "DEVICE VOLUME";
+      volumeValue.textContent = "Use side buttons";
+      volume.title = "iOS controls streaming audio volume with the device buttons.";
+      message.textContent = "On iPhone and iPad, use your device side buttons to adjust stream volume. iOS does not allow webpages to control audio volume.";
+    }
 
     async function updateNowPlaying() {
       try {
@@ -572,8 +586,21 @@ footer, .site-footer {
       }
     });
 
-    volume.addEventListener("input", () => {
-      radio.volume = Number(volume.value);
+    function applyPlayerVolume() {
+      if (volume.disabled) return;
+      const nextVolume = Number(volume.value);
+      radio.volume = nextVolume;
+      volumeValue.textContent = Math.round(nextVolume * 100) + "%";
+    }
+
+    volume.addEventListener("input", applyPlayerVolume);
+    volume.addEventListener("change", applyPlayerVolume);
+
+    radio.addEventListener("volumechange", () => {
+      if (!volume.disabled) {
+        volume.value = String(radio.volume);
+        volumeValue.textContent = Math.round(radio.volume * 100) + "%";
+      }
     });
 
     radio.addEventListener("playing", () => {

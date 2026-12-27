@@ -103,6 +103,19 @@ footer{padding:30px 8% 20px;background:#07070a;border-top:1px solid var(--border
  .footer-inner{align-items:flex-start;flex-direction:column}
 }
 @media(max-width:360px){h1{font-size:38px}.tagline{letter-spacing:1.4px;font-size:11px}.hero p{font-size:13px}.section{padding-left:5%;padding-right:5%}}
+
+/* Persistent Community mini radio */
+.community-radio{position:fixed;z-index:9999;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid #39D353;border-radius:12px;background:rgba(13,13,19,.97);box-shadow:0 0 22px #39d35330,0 8px 30px #0009;backdrop-filter:blur(12px)}
+.community-radio-mark{width:38px;height:38px;flex:0 0 38px;border:1px solid var(--green);border-radius:50%;display:grid;place-items:center;color:var(--green);font-weight:900;box-shadow:0 0 12px #39d35335}
+.community-radio-info{min-width:0;flex:1;text-align:left;line-height:1.35}
+.community-radio-name{font-size:11px;font-weight:900;letter-spacing:1px;color:var(--green)}
+.community-radio-track{font-size:12px;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.community-radio-status{font-size:10px;color:var(--muted)}
+.community-radio button{flex:0 0 auto;min-width:82px;min-height:38px;padding:8px 12px;border:1px solid var(--green);border-radius:6px;background:var(--green);color:#09090D;font-size:10px;font-weight:900;letter-spacing:.5px;cursor:pointer}
+.community-radio button:focus-visible{outline:2px solid white;outline-offset:3px}
+body{padding-bottom:100px}
+@media(max-width:420px){.community-radio{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));gap:9px;padding:9px 10px}.community-radio-mark{width:34px;height:34px;flex-basis:34px}.community-radio button{min-width:74px;padding:8px 9px;font-size:9px}.community-radio-track{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -188,6 +201,20 @@ footer{padding:30px 8% 20px;background:#07070a;border-top:1px solid var(--border
 </div>
 </section>
 </main>
+
+<div class="community-radio" role="region" aria-label="CHAOS FREQUENCY mini radio player">
+ <div class="community-radio-mark" aria-hidden="true">CF</div>
+ <div class="community-radio-info">
+  <div class="community-radio-name">CHAOS FREQUENCY · LIVE</div>
+  <div class="community-radio-track" id="communityRadioTrack">The Sound of Controlled Chaos</div>
+  <div class="community-radio-status" id="communityRadioStatus" aria-live="polite">Connecting to the station…</div>
+ </div>
+ <button type="button" id="communityRadioButton">▶ LISTEN</button>
+ <audio id="communityRadioAudio" preload="none" playsinline>
+  <source src="https://stream.myradiostation.online/8066/stream" type="audio/mpeg">
+ </audio>
+</div>
+
 <footer>
 <div class="footer-inner">
 <div class="footer-brand">CHAOS <span>FREQUENCY</span></div>
@@ -205,6 +232,54 @@ footer{padding:30px 8% 20px;background:#07070a;border-top:1px solid var(--border
 </footer>
 </div>
 <script>
+
+/* Mini radio: attempt audible autoplay; browsers may require a first user gesture. */
+const communityRadioAudio=document.getElementById("communityRadioAudio");
+const communityRadioButton=document.getElementById("communityRadioButton");
+const communityRadioStatus=document.getElementById("communityRadioStatus");
+const communityRadioTrack=document.getElementById("communityRadioTrack");
+const COMMUNITY_NOW_PLAYING="https://chaos-frequency-production.up.railway.app/api/now-playing";
+async function communityUpdateTrack(){
+ try{
+  const response=await fetch(COMMUNITY_NOW_PLAYING,{cache:"no-store"});
+  if(!response.ok)throw new Error("Metadata unavailable");
+  const data=await response.json();
+  communityRadioTrack.textContent=data.title||"CHAOS FREQUENCY is live";
+ }catch(error){communityRadioTrack.textContent="The Sound of Controlled Chaos";}
+}
+async function communityStartRadio(){
+ try{
+  await communityRadioAudio.play();
+ }catch(error){
+  communityRadioStatus.textContent="Tap LISTEN to start audio (your browser blocked autoplay).";
+  communityRadioButton.textContent="▶ LISTEN";
+ }
+}
+communityRadioButton.addEventListener("click",async()=>{
+ if(communityRadioAudio.paused){
+  communityRadioStatus.textContent="Connecting…";
+  try{await communityRadioAudio.play();}
+  catch(error){communityRadioStatus.textContent="Unable to start. Please try again.";}
+ }else{
+  communityRadioAudio.pause();
+ }
+});
+communityRadioAudio.addEventListener("playing",()=>{
+ communityRadioStatus.textContent="ON AIR";
+ communityRadioButton.textContent="Ⅱ PAUSE";
+});
+communityRadioAudio.addEventListener("pause",()=>{
+ communityRadioStatus.textContent="Stream paused";
+ communityRadioButton.textContent="▶ LISTEN";
+});
+communityRadioAudio.addEventListener("error",()=>{
+ communityRadioStatus.textContent="Stream unavailable — try again shortly.";
+ communityRadioButton.textContent="▶ RETRY";
+});
+communityUpdateTrack();
+setInterval(communityUpdateTrack,15000);
+communityStartRadio();
+
 const API_BASE="https://chaos-frequency-production.up.railway.app";
 const PROFILE_BASE="https://officiallythejoker.github.io/chaos-frequency-player/artist.html";
 const artistGrid=document.getElementById("artistGrid");

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090D">
+<meta name="description" content="Listen live to CHAOS FREQUENCY — The Sound of Controlled Chaos.">
+<link rel="manifest" href="/chaos-frequency-player/manifest.webmanifest">
+<link rel="icon" href="/chaos-frequency-player/assets/cf-app-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/chaos-frequency-player/assets/68477C59-8830-4902-8A9B-108C7AABB575.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHAOS RADIO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>CHAOS FREQUENCY RADIO</title>
+<style>
+:root{color-scheme:dark;--bg:#09090D;--panel:#15151D;--green:#39D353;--purple:#8529CF;--white:#F5F5F7;--muted:#A5A5B2}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 0%,#8529cf30,transparent 52%),var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif}
+body{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:22px 14px calc(22px + env(safe-area-inset-bottom))}
+.app{width:min(100%,520px);text-align:center;padding:30px 23px 25px;border:1px solid #ffffff18;border-radius:22px;background:linear-gradient(145deg,#191923,#0d0d13);box-shadow:0 20px 65px #0008}
+.logo{width:min(62vw,220px);max-height:185px;object-fit:contain;margin:0 auto 10px;display:block}
+.eyebrow{color:var(--green);font-size:10px;font-weight:900;letter-spacing:4px}
+h1{margin:13px 0 5px;font-size:clamp(30px,8vw,43px);letter-spacing:1px;line-height:1.08}
+h1 span{color:var(--green)}
+.slogan{color:var(--muted);font-size:11px;letter-spacing:1.8px}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:22px 0}
+nav a{color:#c6c6ce;text-decoration:none;border:1px solid #393944;border-radius:30px;padding:9px 13px;font-size:11px;font-weight:800}
+nav a:hover{border-color:var(--green);color:var(--green)}
+.divider{height:2px;width:66px;margin:20px auto;background:var(--purple)}
+.status{font-size:12px;color:var(--muted);margin:18px 0}
+.status:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#777;margin-right:8px}
+.status.live:before{background:var(--green);box-shadow:0 0 11px var(--green)}
+#playButton{width:min(100%,300px);min-height:58px;border:0;border-radius:50px;background:var(--green);color:#09090D;font-size:16px;font-weight:1000;letter-spacing:1px;cursor:pointer}
+#playButton:active{transform:scale(.98)}
+.now-playing{position:relative;isolation:isolate;margin:25px 0 10px;padding:24px 14px;border:2px solid transparent;border-radius:14px;background:linear-gradient(#0d0d13,#0d0d13) padding-box,linear-gradient(135deg,#39D353,#8529CF,#39D353) border-box;animation:neonGlow 4.6s infinite}
+.now-playing:before,.now-playing:after{content:"";position:absolute;z-index:-1;left:9px;right:9px;height:7px;border-radius:3px;background:repeating-linear-gradient(135deg,#39D353 0 7px,#15151D 7px 14px,#8529CF 14px 21px,#15151D 21px 28px);animation:trimFlicker 3.8s infinite}
+.now-playing:before{top:5px}.now-playing:after{bottom:5px}
+.label{display:inline-block;padding:4px 12px;border:1px solid #39d35366;border-radius:4px;color:var(--green);font-size:10px;font-weight:900;letter-spacing:3px;text-shadow:0 0 12px #39d35388}
+#trackTitle{margin-top:10px;font-size:16px;font-weight:800;line-height:1.5;overflow-wrap:anywhere}
+.volume{display:flex;justify-content:center;align-items:center;gap:12px;margin:20px auto;color:var(--muted);font-size:12px}
+input[type=range]{width:min(48vw,180px);accent-color:var(--green)}
+.install{margin-top:23px;padding:17px;border:1px solid #ffffff1c;border-radius:10px;background:#09090d88}
+.install h2{margin:0 0 7px;font-size:14px;color:var(--green);letter-spacing:1px;text-transform:uppercase}
+.install p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}
+#installButton{display:none;margin-top:12px;padding:10px 16px;border:1px solid var(--green);border-radius:24px;background:#39d35318;color:var(--green);font-size:12px;font-weight:900}
+#installHelp{display:inline-block;margin-top:10px;color:var(--white);text-decoration:underline;text-underline-offset:3px;font-size:12px;cursor:pointer}
+#iosHelp{display:none;margin-top:12px;text-align:left;color:#d4d4dc;font-size:12px;line-height:1.7}
+.message{min-height:18px;margin-top:14px;color:var(--muted);font-size:11px;line-height:1.5}
+footer{margin-top:21px;color:#777783;font-size:10px;line-height:1.8}
+footer a{color:#c6c6ce}
+@keyframes neonGlow{0%,18%,22%,54%,58%,100%{box-shadow:0 0 0 3px #8529cf30,0 0 14px #39d35355,0 0 28px #8529cf40,inset 0 0 20px #8529cf18}20%,56%{box-shadow:0 0 0 2px #8529cf14,0 0 5px #39d35318,inset 0 0 10px #8529cf0d}21%,57%{box-shadow:0 0 0 3px #8529cf44,0 0 22px #39d35388,0 0 36px #8529cf66,inset 0 0 25px #8529cf22}}
+@keyframes trimFlicker{0%,17%,23%,52%,59%,100%{opacity:1;filter:brightness(1.2)}19%,21%,55%,57%{opacity:.55;filter:brightness(.7)}20%,56%{opacity:.95;filter:brightness(1.7)}}
+@media(prefers-reduced-motion:reduce){.now-playing,.now-playing:before,.now-playing:after{animation:none}}
+@media(max-width:420px){.app{padding:24px 15px 20px;border-radius:17px}.logo{width:min(58vw,180px);max-height:155px}nav{gap:7px}nav a{padding:8px 10px;font-size:10px}}
+</style>
+</head>
+<body>
+<main class="app">
+<img class="logo" src="/chaos-frequency-player/assets/68477C59-8830-4902-8A9B-108C7AABB575.png" alt="CHAOS FREQUENCY artwork">
+<div class="eyebrow">WORLDWIDE INDEPENDENT RADIO</div>
+<h1>CHAOS <span>FREQUENCY</span></h1>
+<div class="slogan">THE SOUND OF CONTROLLED CHAOS</div>
+<nav aria-label="Station links">
+<a href="/chaos-frequency-player/index.html">HOME</a>
+<a href="/chaos-frequency-player/discover-artists.html">ARTISTS</a>
+<a href="/chaos-frequency-player/submit.html">SUBMIT MUSIC</a>
+</nav>
+<div class="divider"></div>
+<div id="status" class="status">STREAM STANDBY</div>
+<button id="playButton" type="button">▶ LISTEN LIVE</button>
+<section class="now-playing" aria-live="polite">
+<div class="label">NOW PLAYING</div>
+<div id="trackTitle">Connecting to station…</div>
+</section>
+<div class="volume"><label for="volume">VOLUME</label><input id="volume" type="range" min="0" max="1" step="0.01" value="0.8"></div>
+<section class="install">
+<h2>Take the station with you</h2>
+<p>Add CHAOS FREQUENCY Radio to your Home Screen for an app-style shortcut. Open it directly without navigating to the website each time.</p>
+<button id="installButton" type="button">＋ INSTALL RADIO APP</button>
+<a id="installHelp" role="button">How to add to Home Screen</a>
+<div id="iosHelp">On iPhone or iPad: open this page in Safari, tap the <strong>Share</strong> button, choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>. On Android: use the Install button above when offered, or open your browser menu and choose <strong>Install app</strong> / <strong>Add to Home Screen</strong>.</div>
+</section>
+<div id="message" class="message">Press Listen Live to tune in.</div>
+<audio id="radio" preload="none" playsinline>
+<source src="https://stream.myradiostation.online/8066/stream" type="audio/mpeg">
+</audio>
+<footer>CHAOS FREQUENCY · Founded by OfficiallyTheJoker<br><a href="/chaos-frequency-player/listen-live.html">Return to Listen LIVE page</a></footer>
+</main>
+<script>
+const radio=document.getElementById("radio");
+const playButton=document.getElementById("playButton");
+const statusEl=document.getElementById("status");
+const message=document.getElementById("message");
+const volume=document.getElementById("volume");
+const trackTitle=document.getElementById("trackTitle");
+const installButton=document.getElementById("installButton");
+const installHelp=document.getElementById("installHelp");
+const iosHelp=document.getElementById("iosHelp");
+const NOW_PLAYING_URL="https://chaos-frequency-production.up.railway.app/api/now-playing";
+radio.volume=.8;
+async function updateNowPlaying(){
+ try{
+  const response=await fetch(NOW_PLAYING_URL,{cache:"no-store"});
+  if(!response.ok)throw new Error("Metadata unavailable");
+  const data=await response.json();
+  trackTitle.textContent=data.title||"Waiting for the next track…";
+ }catch(error){trackTitle.textContent="Station information temporarily unavailable";}
+}
+updateNowPlaying();
+setInterval(updateNowPlaying,15000);
+playButton.addEventListener("click",async()=>{
+ if(radio.paused){
+  message.textContent="Connecting to CHAOS FREQUENCY…";
+  try{await radio.play();}catch(error){message.textContent="Unable to connect. Please try again.";}
+ }else{radio.pause();}
+});
+volume.addEventListener("input",()=>{radio.volume=Number(volume.value);});
+radio.addEventListener("playing",()=>{statusEl.textContent="ON AIR";statusEl.classList.add("live");playButton.textContent="Ⅱ PAUSE";message.textContent="You're listening to CHAOS FREQUENCY.";});
+radio.addEventListener("pause",()=>{statusEl.textContent="STREAM PAUSED";statusEl.classList.remove("live");playButton.textContent="▶ LISTEN LIVE";});
+radio.addEventListener("waiting",()=>{message.textContent="Buffering stream…";});
+radio.addEventListener("error",()=>{statusEl.textContent="STREAM UNAVAILABLE";statusEl.classList.remove("live");playButton.textContent="▶ TRY AGAIN";message.textContent="The stream could not be reached. Please try again.";});
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();deferredPrompt=event;installButton.style.display="inline-block";
+});
+installButton.addEventListener("click",async()=>{
+ if(!deferredPrompt)return;
+ deferredPrompt.prompt();
+ await deferredPrompt.userChoice;
+ deferredPrompt=null;installButton.style.display="none";
+});
+window.addEventListener("appinstalled",()=>{installButton.style.display="none";message.textContent="CHAOS FREQUENCY Radio has been installed.";});
+installHelp.addEventListener("click",()=>{iosHelp.style.display=iosHelp.style.display==="block"?"none":"block";});
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("/chaos-frequency-player/sw.js").catch(error=>console.warn("Offline app support unavailable",error)));
+}
+if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true){
+ document.querySelector(".install").style.display="none";
+}
+</script>
+</body>
+</html>

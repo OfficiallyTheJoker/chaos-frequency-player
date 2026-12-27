@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09090D">
+<meta name="description" content="Join THE CHAOS COMMUNITY — discover independent artists, explore community spotlights, and connect through music worldwide.">
+<title>THE CHAOS COMMUNITY | CHAOS FREQUENCY</title>
+<style>
+:root{--bg:#09090D;--panel:#15151D;--panel2:#1D1D28;--green:#39D353;--purple:#8529CF;--white:#F5F5F7;--muted:#A5A5B2;--border:rgba(255,255,255,.11)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif;line-height:1.65}
+a{color:inherit;text-decoration:none}
+.site-shell{width:100%;overflow:hidden}
+header{padding:16px 6%;display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;background:rgba(9,9,13,.97);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:1.8px}
+.brand-mark{width:42px;height:42px;border:2px solid var(--green);border-radius:50%;display:grid;place-items:center;color:var(--green);font-size:17px;flex-shrink:0;box-shadow:0 0 18px #39d35322}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.6px;margin-top:3px}
+nav{display:flex;align-items:center;justify-content:flex-end;flex:1 1 480px;flex-wrap:wrap;gap:9px 17px;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+nav a{color:var(--muted);min-height:36px;display:inline-flex;align-items:center}
+nav a:hover,nav a.current{color:var(--green)}
+nav .nav-submit{background:var(--green);color:#09090D;padding:8px 13px;border-radius:4px}
+.hero{position:relative;padding:88px 8% 78px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#8529cf35,transparent 55%),radial-gradient(ellipse at 10% 100%,#39d35315,transparent 45%),linear-gradient(135deg,#0c0c13,#12121c 55%,#09090d)}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent)}
+.hero-content{position:relative;z-index:1;max-width:900px;margin:auto}
+.kicker{color:var(--green);font-size:10px;font-weight:900;letter-spacing:3px;text-transform:uppercase}
+h1{margin:16px 0 12px;font-size:clamp(42px,8vw,82px);line-height:.98;letter-spacing:-3px;text-transform:uppercase}
+h1 span{display:block;color:var(--green);text-shadow:0 0 30px #39d35326}
+.tagline{font-size:clamp(12px,2vw,16px);font-weight:900;letter-spacing:2.3px;color:#e3e3e9;margin:22px 0}
+.hero p{max-width:720px;margin:0 auto;color:#c1c1cc;font-size:16px;line-height:1.85}
+.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:28px}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border:1px solid #ffffff38;border-radius:4px;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.button.primary{background:var(--green);border-color:var(--green);color:#09090D}
+.button:hover{border-color:var(--green);color:var(--green)}
+.button.primary:hover{background:#68e77b;color:#09090D}
+.ticker{background:var(--green);color:#09090D;text-align:center;padding:11px 12px;font-size:10px;font-weight:1000;letter-spacing:2px;text-transform:uppercase}
+.section{padding:76px 8%}
+.section-head{max-width:760px;margin:0 auto 34px;text-align:center}
+h2{font-size:clamp(28px,5vw,45px);line-height:1.08;letter-spacing:-1.3px;text-transform:uppercase;margin:10px 0 12px}
+.section-head p{color:var(--muted);font-size:14px;margin:0}
+.community-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.community-card{padding:25px;border:1px solid var(--border);border-radius:8px;background:linear-gradient(145deg,var(--panel2),var(--panel));min-height:205px}
+.icon{width:42px;height:42px;border:1px solid #39d35366;border-radius:6px;display:grid;place-items:center;color:var(--green);font-size:21px;margin-bottom:17px}
+.community-card h3{font-size:16px;margin:0 0 8px;text-transform:uppercase}
+.community-card p{color:var(--muted);font-size:13px;margin:0;line-height:1.75}
+.spotlight-section{background:linear-gradient(180deg,#11111a,#0c0c12);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.spotlight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.artist-card{overflow:hidden;border:1px solid #8529cf55;border-radius:8px;background:linear-gradient(145deg,#1a1722,#111118);min-width:0}
+.artist-cover{height:150px;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 45%,#8529cf55,transparent 65%),linear-gradient(135deg,#20202b,#101017);overflow:hidden}
+.artist-cover img{width:100%;height:100%;object-fit:cover}
+.artist-placeholder{font-size:42px;font-weight:1000;color:#39d353;letter-spacing:3px;text-shadow:0 0 25px #39d35355}
+.artist-info{padding:19px}
+.artist-name{font-size:18px;font-weight:900;margin:0 0 7px;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
+.tag{padding:4px 8px;border-radius:20px;background:#8529cf24;border:1px solid #8529cf55;color:#d7b6f4;font-size:10px;font-weight:800}
+.artist-info p{color:var(--muted);font-size:12px;line-height:1.65;margin:0 0 14px}
+.artist-link{display:inline-flex;min-height:38px;align-items:center;color:var(--green);font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.empty-state{grid-column:1/-1;padding:25px;text-align:center;border:1px dashed #ffffff30;border-radius:8px;color:var(--muted)}
+.spotlight-note{text-align:center;color:var(--muted);font-size:11px;margin:22px auto 0;max-width:700px}
+.board{background:#0b0b11}
+.board-tools{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px;margin-bottom:22px}
+input,select{width:100%;min-height:48px;padding:12px 14px;border:1px solid #ffffff24;border-radius:5px;background:#15151d;color:var(--white);font-size:14px}
+input::placeholder{color:#858592}
+input:focus,select:focus{outline:2px solid #39d35388;border-color:var(--green)}
+.board-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.board-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.board-card{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:8px;background:var(--panel);overflow:hidden;min-width:0}
+.board-card .artist-cover{height:125px}
+.board-card .artist-info{display:flex;flex-direction:column;flex:1}
+.board-card .artist-info p{flex:1}
+.no-results{grid-column:1/-1;text-align:center;padding:30px;border:1px dashed #ffffff30;border-radius:8px;color:var(--muted)}
+.mission{text-align:center;padding:66px 8%;background:radial-gradient(ellipse at 50% 100%,#8529cf25,transparent 65%),#101018}
+.mission blockquote{font-size:clamp(24px,4vw,38px);font-weight:900;line-height:1.25;max-width:850px;margin:15px auto}
+.mission blockquote span{color:var(--green)}
+.mission p{color:var(--muted);font-size:13px;margin:0}
+.cta{text-align:center;padding:75px 8%;background:radial-gradient(ellipse at center,#39d35312,transparent 65%)}
+.cta p{color:var(--muted);max-width:650px;margin:0 auto;font-size:14px}
+footer{padding:30px 8% 20px;background:#07070a;border-top:1px solid var(--border)}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px}
+.footer-brand{font-size:13px;font-weight:900;letter-spacing:2px}.footer-brand span{color:var(--green)}
+.footer-links{display:flex;flex-wrap:wrap;gap:10px 17px}
+.footer-links a{color:var(--muted);font-size:11px}
+.footer-links a:hover{color:var(--green)}
+.copyright{text-align:center;color:#777783;font-size:10px;margin-top:18px;line-height:1.7}
+@media(max-width:850px){.community-grid,.spotlight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.board-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ header{padding:14px 5%;align-items:flex-start;flex-direction:column;gap:10px}
+ nav{width:100%;justify-content:flex-start;gap:6px 11px;font-size:10px}
+ nav a{min-height:40px;padding:4px 2px}
+ .hero{padding:58px 6% 52px}
+ h1{letter-spacing:-1.8px}
+ .hero p{font-size:14px}
+ .section{padding:50px 6%}
+ .community-grid,.spotlight-grid,.board-grid{grid-template-columns:1fr}
+ .community-card{min-height:0;padding:21px}
+ .board-tools{grid-template-columns:1fr}
+ .artist-cover{height:175px}
+ .board-card .artist-cover{height:155px}
+ .mission{padding:50px 6%}
+ .cta{padding:55px 6%}
+ footer{padding:24px 6% 17px}
+ .footer-inner{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:360px){h1{font-size:38px}.tagline{letter-spacing:1.4px;font-size:11px}.hero p{font-size:13px}.section{padding-left:5%;padding-right:5%}}
+</style>
+</head>
+<body>
+<div class="site-shell">
+<header>
+<a class="brand" href="index.html" target="_self"><span class="brand-mark">CF</span><span>CHAOS FREQUENCY<small>THE SOUND OF CONTROLLED CHAOS</small></span></a>
+<nav aria-label="Main navigation">
+<a href="index.html" target="_self">Home</a>
+<a href="listen-live.html" target="_self">Listen Live</a>
+<a href="discover-artists.html" target="_self">Artists</a>
+<a class="current" href="community.html" target="_self">Community</a>
+<a href="submit.html" target="_self">Submit Music</a>
+<a class="nav-submit" href="artist-portal.html" target="_self">Artist Portal</a>
+</nav>
+</header>
+<main>
+<section class="hero">
+<div class="hero-content">
+<div class="kicker">One network. A world of voices.</div>
+<h1>THE CHAOS <span>COMMUNITY</span></h1>
+<div class="tagline">ONE WORLD. COUNTLESS SOUNDS. ONE FREQUENCY.</div>
+<p>CHAOS FREQUENCY brings together independent musicians, music lovers, DJs, creators, and listeners from around the world.<br><br>We’re building a place where music connects people, creativity gets recognized, and undiscovered talent gets a chance to be heard.</p>
+<div class="actions">
+<a class="button primary" href="#discovery-board">Explore the Discovery Board</a>
+<a class="button" href="#community-spotlight">Community Spotlight</a>
+</div>
+</div>
+</section>
+<div class="ticker">LISTEN · DISCOVER · CONNECT · SHARE · SUPPORT</div>
+
+<section class="section" id="connect">
+<div class="section-head">
+<div class="kicker">Connect with the community</div>
+<h2>There’s a place in the frequency for you.</h2>
+<p>Whether you make music, discover it, broadcast it, or simply love it, you’re part of what makes this network move.</p>
+</div>
+<div class="community-grid">
+<article class="community-card"><div class="icon">♫</div><h3>Independent Artists</h3><p>Discover new music, introduce yourself, and share your sound with the world. Build your artist presence and let listeners find what makes your music yours.</p></article>
+<article class="community-card"><div class="icon">◉</div><h3>Music Listeners</h3><p>Explore different genres, discover emerging artists, and support the music you love. Every listen helps independent voices reach further.</p></article>
+<article class="community-card"><div class="icon">✦</div><h3>Creators / Artists / Listeners</h3><p>Connect with other music personalities and become part of our growing broadcast network. DJs, hosts, creators, and music fans all belong here.</p></article>
+</div>
+</section>
+
+<section class="section spotlight-section" id="community-spotlight">
+<div class="section-head">
+<div class="kicker">Every artist has a story</div>
+<h2>Community Spotlight</h2>
+<p>Every song has a voice. Meet artists from the CHAOS FREQUENCY discovery network and explore the stories behind the sound.</p>
+</div>
+<div class="spotlight-grid" id="spotlightGrid" aria-live="polite">
+<div class="empty-state">Loading community discoveries…</div>
+</div>
+<p class="spotlight-note" id="spotlightNote">Spotlight selections are drawn from artists who have made their profiles discoverable. Featured projects and community highlights will expand here as the community grows.</p>
+</section>
+
+<section class="section board" id="discovery-board">
+<div class="section-head">
+<div class="kicker">Find your next favourite sound</div>
+<h2>The Discovery Board</h2>
+<p>Explore discoverable independent artists. Search by artist, genre, country, or bio, then open a profile to hear more.</p>
+</div>
+<div class="board-tools">
+<input id="artistSearch" type="search" placeholder="Search artists, genres, countries…" aria-label="Search artists, genres, and countries">
+<select id="genreFilter" aria-label="Filter artists by genre"><option value="">All genres</option></select>
+</div>
+<div class="board-meta"><span id="artistCount" aria-live="polite">Loading artists…</span><span>Independent voices · Worldwide</span></div>
+<div class="board-grid" id="artistGrid" aria-live="polite"><div class="empty-state">Loading the discovery board…</div></div>
+</section>
+
+<section class="mission">
+<div class="kicker">Get involved</div>
+<blockquote>You don’t have to be a musician to be part of the <span>frequency.</span></blockquote>
+<p>Listen. Discover. Share. Support.</p>
+</section>
+<section class="cta">
+<div class="kicker">The Sound of Controlled Chaos</div>
+<h2>Find your place in the community.</h2>
+<p>Discover independent voices, introduce your music, or tune in and be part of a worldwide network built around the love of sound.</p>
+<div class="actions">
+<a class="button primary" href="listen-live.html" target="_self">Listen Live</a>
+<a class="button" href="submit.html" target="_self">Submit Your Music</a>
+<a class="button" href="artist-portal.html" target="_self">Join the Artist Portal</a>
+</div>
+</section>
+</main>
+<footer>
+<div class="footer-inner">
+<div class="footer-brand">CHAOS <span>FREQUENCY</span></div>
+<div class="footer-links">
+<a href="index.html" target="_self">Home</a>
+<a href="discover-artists.html" target="_self">Discover Artists</a>
+<a href="listen-live.html" target="_self">Listen Live</a>
+<a href="submit.html" target="_self">Submit Music</a>
+<a href="contact.html" target="_self">Contact</a>
+<a href="privacy.html" target="_self">Privacy</a>
+<a href="terms.html" target="_self">Terms</a>
+</div>
+</div>
+<div class="copyright">THE SOUND OF CONTROLLED CHAOS.<br>Founded by OfficiallyTheJoker.<br>© 2026 CHAOS FREQUENCY. All Rights Reserved.<br>Broadcasting independent music and connecting the world through sound.</div>
+</footer>
+</div>
+<script>
+const API_BASE="https://chaos-frequency-production.up.railway.app";
+const PROFILE_BASE="https://officiallythejoker.github.io/chaos-frequency-player/artist.html";
+const artistGrid=document.getElementById("artistGrid");
+const spotlightGrid=document.getElementById("spotlightGrid");
+const artistSearch=document.getElementById("artistSearch");
+const genreFilter=document.getElementById("genreFilter");
+const artistCount=document.getElementById("artistCount");
+let artists=[];
+
+function el(tag,className,text){
+ const node=document.createElement(tag);
+ if(className)node.className=className;
+ if(text!==undefined&&text!==null)node.textContent=String(text);
+ return node;
+}
+function artistUrl(artist){return PROFILE_BASE+"?id="+encodeURIComponent(String(artist.id));}
+function createArtistCard(artist,spotlight=false){
+ const name=artist.artist_name||"Independent Artist";
+ const genre=artist.genre||"Independent";
+ const country=artist.country||"Worldwide";
+ const bio=artist.bio||"Discover this independent artist and explore their music.";
+ const card=el("article",spotlight?"artist-card":"board-card");
+ const cover=el("div","artist-cover");
+ const image=document.createElement("img");
+ image.alt=name+" profile photo";
+ image.loading="lazy";
+ image.decoding="async";
+ image.src=API_BASE+"/api/public/artists/"+encodeURIComponent(String(artist.id))+"/photo";
+ image.addEventListener("error",()=>{image.remove();cover.appendChild(el("div","artist-placeholder","CF"));},{once:true});
+ cover.appendChild(image);
+ const info=el("div","artist-info");
+ info.appendChild(el("h3","artist-name",name));
+ const tags=el("div","tags");
+ tags.append(el("span","tag",genre),el("span","tag",country));
+ info.appendChild(tags);
+ info.appendChild(el("p","",bio));
+ const link=el("a","artist-link",spotlight?"Explore Artist →":"View Artist Profile →");
+ link.href=artistUrl(artist);
+ link.target="_self";
+ info.appendChild(link);
+ card.append(cover,info);
+ return card;
+}
+function renderBoard(){
+ const query=artistSearch.value.trim().toLowerCase();
+ const genre=genreFilter.value;
+ const filtered=artists.filter(a=>{
+  const searchable=[a.artist_name,a.genre,a.country,a.bio].join(" ").toLowerCase();
+  return searchable.includes(query)&&(!genre||String(a.genre||"Independent").toLowerCase()===genre);
+ });
+ artistCount.textContent=filtered.length+" "+(filtered.length===1?"ARTIST":"ARTISTS")+" FOUND";
+ if(!filtered.length){artistGrid.replaceChildren(el("div","no-results","No artists match that search yet. Try another term or genre, or check back as the network grows."));return;}
+ const fragment=document.createDocumentFragment();
+ filtered.forEach(a=>fragment.appendChild(createArtistCard(a,false)));
+ artistGrid.replaceChildren(fragment);
+}
+function renderSpotlights(){
+ if(!artists.length){spotlightGrid.replaceChildren(el("div","empty-state","The spotlight is warming up. Discoverable artist profiles will appear here as the community grows."));return;}
+ const pool=[...artists];
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+ const picks=pool.slice(0,Math.min(3,pool.length));
+ const fragment=document.createDocumentFragment();
+ picks.forEach(a=>fragment.appendChild(createArtistCard(a,true)));
+ spotlightGrid.replaceChildren(fragment);
+ const note=document.getElementById("spotlightNote");
+ note.textContent="Explore a rotating selection of discoverable artists. Spotlight picks refresh when this page is loaded; dedicated artist stories and community project features will be added as they launch.";
+}
+async function loadArtists(){
+ try{
+  const response=await fetch(API_BASE+"/api/public/artists",{method:"GET",headers:{"Accept":"application/json"},cache:"no-store"});
+  if(!response.ok)throw new Error("Artist directory request failed ("+response.status+").");
+  const data=await response.json();
+  artists=(Array.isArray(data)?data:Array.isArray(data.artists)?data.artists:[]).filter(a=>a&&a.is_discoverable!==false);
+  artists.sort((a,b)=>String(a.artist_name||"").localeCompare(String(b.artist_name||"")));
+  const genres=[...new Set(artists.map(a=>String(a.genre||"Independent").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  genres.forEach(g=>{const option=document.createElement("option");option.value=g.toLowerCase();option.textContent=g;genreFilter.appendChild(option);});
+  renderBoard();
+  renderSpotlights();
+ }catch(error){
+  console.error("Community discovery load failed:",error);
+  artistCount.textContent="DISCOVERY BOARD UNAVAILABLE";
+  artistGrid.replaceChildren(el("div","no-results","We couldn't load artist profiles right now. Please try again later or visit Discover Artists."));
+  spotlightGrid.replaceChildren(el("div","empty-state","Community spotlights are temporarily unavailable."));
+ }
+}
+artistSearch.addEventListener("input",renderBoard);
+genreFilter.addEventListener("change",renderBoard);
+loadArtists();
+</script>
+</body>
+</html>

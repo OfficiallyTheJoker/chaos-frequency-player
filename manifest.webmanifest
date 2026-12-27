@@ -1,0 +1,27 @@
+{
+  "id": "/chaos-frequency-player/radio.html",
+  "name": "CHAOS FREQUENCY Radio",
+  "short_name": "CHAOS RADIO",
+  "description": "Listen live to CHAOS FREQUENCY — The Sound of Controlled Chaos.",
+  "start_url": "/chaos-frequency-player/radio.html",
+  "scope": "/chaos-frequency-player/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090D",
+  "theme_color": "#09090D",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    {
+      "src": "/chaos-frequency-player/assets/68477C59-8830-4902-8A9B-108C7AABB575.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/chaos-frequency-player/assets/cf-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

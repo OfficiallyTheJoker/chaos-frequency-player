@@ -414,6 +414,62 @@ footer, .site-footer {
       .now-playing-label { padding: 4px 10px; }
     }
 
+    
+    /* Neon sign flicker for the existing jester Now Playing frame */
+    .now-playing {
+      animation: jesterNeonGlow 4.6s infinite;
+    }
+    .now-playing::before,
+    .now-playing::after {
+      animation: jesterTrimFlicker 3.8s infinite;
+    }
+    .now-playing-label {
+      animation: jesterLabelGlow 3.8s infinite;
+    }
+    @keyframes jesterNeonGlow {
+      0%, 18%, 22%, 54%, 58%, 100% {
+        box-shadow:
+          0 0 0 3px rgba(133,41,207,.18),
+          0 0 13px rgba(57,211,83,.28),
+          0 0 27px rgba(133,41,207,.24),
+          inset 0 0 22px rgba(133,41,207,.10);
+      }
+      20%, 56% {
+        box-shadow:
+          0 0 0 2px rgba(133,41,207,.08),
+          0 0 5px rgba(57,211,83,.10),
+          0 0 10px rgba(133,41,207,.08),
+          inset 0 0 12px rgba(133,41,207,.05);
+      }
+      21%, 57% {
+        box-shadow:
+          0 0 0 3px rgba(133,41,207,.24),
+          0 0 19px rgba(57,211,83,.42),
+          0 0 34px rgba(133,41,207,.32),
+          inset 0 0 25px rgba(133,41,207,.13);
+      }
+    }
+    @keyframes jesterTrimFlicker {
+      0%, 17%, 23%, 52%, 59%, 100% { opacity: 1; filter: brightness(1.25); }
+      19%, 21%, 55%, 57% { opacity: .55; filter: brightness(.72); }
+      20%, 56% { opacity: .9; filter: brightness(1.7); }
+    }
+    @keyframes jesterLabelGlow {
+      0%, 18%, 22%, 54%, 58%, 100% {
+        text-shadow: 0 0 8px rgba(57,211,83,.5), 0 0 16px rgba(57,211,83,.22);
+      }
+      20%, 56% { text-shadow: 0 0 3px rgba(57,211,83,.18); }
+      21%, 57% { text-shadow: 0 0 12px rgba(57,211,83,.85), 0 0 22px rgba(133,41,207,.45); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .now-playing,
+      .now-playing::before,
+      .now-playing::after,
+      .now-playing-label {
+        animation: none !important;
+      }
+    }
+
 </style>
 </head>
 

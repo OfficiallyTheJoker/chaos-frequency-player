@@ -72,7 +72,7 @@ footer a{color:#c6c6ce}
 <div class="label">NOW PLAYING</div>
 <div id="trackTitle">Connecting to station…</div>
 </section>
-<div class="volume"><label for="volume">VOLUME</label><input id="volume" type="range" min="0" max="1" step="0.01" value="0.8"></div>
+<div class="volume"><label id="volumeLabel" for="volume">VOLUME</label><input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Player volume"><span id="volumeValue">80%</span></div>
 <section class="install">
 <h2>Take the station with you</h2>
 <p>Add CHAOS FREQUENCY Radio to your Home Screen for an app-style shortcut. Open it directly without navigating to the website each time.</p>
@@ -92,12 +92,23 @@ const playButton=document.getElementById("playButton");
 const statusEl=document.getElementById("status");
 const message=document.getElementById("message");
 const volume=document.getElementById("volume");
+const volumeLabel=document.getElementById("volumeLabel");
+const volumeValue=document.getElementById("volumeValue");
 const trackTitle=document.getElementById("trackTitle");
 const installButton=document.getElementById("installButton");
 const installHelp=document.getElementById("installHelp");
 const iosHelp=document.getElementById("iosHelp");
 const NOW_PLAYING_URL="https://chaos-frequency-production.up.railway.app/api/now-playing";
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 radio.volume=.8;
+if(isIOS){
+ volume.disabled=true;
+ volume.setAttribute("aria-describedby","message");
+ volumeLabel.textContent="DEVICE VOLUME";
+ volumeValue.textContent="Use side buttons";
+ volume.title="iOS controls streaming audio volume with the device buttons.";
+ message.textContent="On iPhone and iPad, use your device side buttons to adjust stream volume. iOS does not allow webpages to control audio volume."; 
+}
 async function updateNowPlaying(){
  try{
   const response=await fetch(NOW_PLAYING_URL,{cache:"no-store"});
@@ -114,7 +125,17 @@ playButton.addEventListener("click",async()=>{
   try{await radio.play();}catch(error){message.textContent="Unable to connect. Please try again.";}
  }else{radio.pause();}
 });
-volume.addEventListener("input",()=>{radio.volume=Number(volume.value);});
+function applyPlayerVolume(){
+ if(volume.disabled)return;
+ const nextVolume=Number(volume.value);
+ radio.volume=nextVolume;
+ volumeValue.textContent=Math.round(nextVolume*100)+"%";
+}
+volume.addEventListener("input",applyPlayerVolume);
+volume.addEventListener("change",applyPlayerVolume);
+radio.addEventListener("volumechange",()=>{
+ if(!volume.disabled){volume.value=String(radio.volume);volumeValue.textContent=Math.round(radio.volume*100)+"%";}
+});
 radio.addEventListener("playing",()=>{statusEl.textContent="ON AIR";statusEl.classList.add("live");playButton.textContent="Ⅱ PAUSE";message.textContent="You're listening to CHAOS FREQUENCY.";});
 radio.addEventListener("pause",()=>{statusEl.textContent="STREAM PAUSED";statusEl.classList.remove("live");playButton.textContent="▶ LISTEN LIVE";});
 radio.addEventListener("waiting",()=>{message.textContent="Buffering stream…";});
